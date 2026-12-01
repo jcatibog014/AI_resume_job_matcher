@@ -1,0 +1,54 @@
+{% from "_macros.html" import csrf %}
+{% from "_icons.html" import icon %}
+{% from "_skill.html" import skill_piece %}
+{% set busy = document.read_status in ('queued', 'running') %}
+<section class="card skills-card" id="skills" aria-labelledby="skills-heading">
+  <div class="row-between card-head">
+    <h2 id="skills-heading">{{ 'Skills' if document.is_resume else 'What the Job Asks For' }}</h2>
+    {% if not busy and not document.sample %}
+      <form method="post" action="{{ url_for('reading.start', document_id=document.id) }}"
+            {% if skills %}data-confirm="Read the {{ 'resume' if document.is_resume else 'job' }} again? Its skills, and any changes you made to them, are replaced."{% endif %}>
+        {{ csrf() }}
+        <button class="button{% if skills %} button-quiet{% endif %}" type="submit">{{ icon('sparkle') }} {{ 'Read again' if skills else 'Read the skills' }}</button>
+      </form>
+    {% endif %}
+  </div>
+
+  {% if busy %}
+    <div class="status-box" data-status-url="{{ url_for('reading.status', document_id=document.id) }}" role="status">
+      <span class="spinner" aria-hidden="true"></span>
+      <p data-status-words>{{ 'Practice reading' if practice else model_label ~ ' is reading the ' ~ ('resume' if document.is_resume else 'job post') }}. This takes about half a minute.</p>
+      <p class="muted no-js-only">Reload the page to see when it is done.</p>
+    </div>
+  {% elif document.read_status == 'failed' and read_run and read_run.error %}
+    <p class="form-error" role="alert">{{ read_run.error }}</p>
+  {% endif %}
+
+  {% if not skills and not busy %}
+    <p class="muted">{{ 'Claude' if not practice else 'Practice mode' }} reads the {{ 'resume' if document.is_resume else 'job post' }} and lists every skill {{ 'it shows' if document.is_resume else 'it asks for' }}, each with the line it came from.
+      {% if practice %}Practice mode has no API key: it finds the skills Swak's catalog knows, for free.
+      {% else %}About {{ read_estimate|dollars }} with {{ model_label }}.{% if starts_left is not none %} Claude turns left today: {{ starts_left }} (a match or a reading uses one).{% endif %}{% endif %}</p>
+  {% endif %}
+
+  {% if skills %}
+    {% if document.is_resume and document.profile %}
+      <div class="profile-facts">
+        {% if document.profile.headline %}<p class="profile-headline">{{ document.profile.headline }}</p>{% endif %}
+        {% if experience_words %}<p><strong>{{ experience_words }}</strong> of work, worked out from the dates of {{ plural(document.profile.roles|length, 'job') }}{% if document.profile.roles|length > 1 %} (overlaps counted once){% endif %}.</p>{% endif %}
+      </div>
+    {% elif document.profile %}
+      <p class="profile-facts">
+        <span>Level: <strong>{{ seniority_words.get(document.profile.seniority, 'Not stated') }}</strong></span>
+        <span>Experience asked for: <strong>{{ (document.profile.min_years ~ '+ years') if document.profile.min_years is not none else 'not stated' }}</strong></span>
+      </p>
+    {% endif %}
+    {% if flagged_count %}<p class="notice-line">{{ icon('flag') }} {{ plural(flagged_count, 'skill') }} still had a doubt after Claude's last try. {{ 'It is' if flagged_count == 1 else 'They are' }} marked below.</p>{% endif %}
+    {% for label, group in skill_groups if group %}
+      <h3 class="piece-group-label">{{ label }} <span class="count">{{ group|length }}</span></h3>
+      <ul class="pieces">
+        {% for skill in group %}{{ skill_piece(skill, 'extra' if document.is_resume else ('have' if skill.importance != 'nice' else 'plain')) }}{% endfor %}
+      </ul>
+    {% endfor %}
+    <p class="muted small">{% if document.sample %}Sample skills, written for the demo.{% elif read_run %}Read {{ read_run.finished_at|ago if read_run.finished_at else '' }} by {{ 'practice mode' if read_run.practice else read_run.served_model or read_run.model }}{% if read_run.attempts > 1 %}, after {{ read_run.attempts - 1 }} {{ 'repair' if read_run.attempts == 2 else 'repairs' }}{% endif %}.{% endif %} Click a line number to see where a skill came from.</p>
+  {% endif %}
+</section>

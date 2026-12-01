@@ -202,7 +202,7 @@ function setUpWatchChanges() {
   });
 }
 
-// While a summary runs, ask the server how it is going every 2 seconds; reload when it is done.
+// While Claude works, ask the server how it is going every 2 seconds; reload when it is done.
 // (Without JavaScript the page says to reload it.)
 function setUpStatusWatch() {
   const box = document.querySelector("[data-status-url]");
@@ -216,7 +216,7 @@ function setUpStatusWatch() {
       const state = await response.json();
       misses = 0;
       if (state.finished) return window.location.reload();
-      if (words && state.attempts > 1) words.textContent = `Checking and fixing the notes (try ${state.attempts})...`;
+      if (words && state.attempts > 1) words.textContent = state.words || `Checking and fixing the answer (try ${state.attempts})...`;
     } catch (error) {
       misses += 1; // a lost connection: keep asking, a little slower
     }

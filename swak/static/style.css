@@ -440,3 +440,49 @@ table.table { width: 100%; border-collapse: collapse; }
 .line-n { color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; font-size: .875rem; padding-top: .1rem; }
 .line-text { overflow-wrap: anywhere; }
 .lines li:target, .lines li.is-lit { background: var(--highlight); }
+
+/* ---------- Skills as puzzle pieces ---------- */
+.pieces { list-style: none; margin: 0 0 1rem; padding: .55rem 0 0; display: grid; gap: 1.1rem .9rem;
+          grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); }
+.piece { --piece-bg: var(--surface-2); --piece-edge: var(--control-border);
+         position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; min-width: 0;
+         padding: .6rem .8rem; border-radius: 10px; background: var(--piece-bg); color: var(--piece-ink);
+         border: 2px solid var(--piece-edge); }
+/* The round tab on the top edge: a circle in the piece's colour, showing only its upper border. */
+.piece::after { content: ""; position: absolute; top: -9px; left: 1.1rem; width: 16px; height: 16px; border-radius: 50%;
+                background: var(--piece-bg); border: 2px solid var(--piece-edge);
+                border-bottom-color: transparent; border-left-color: transparent; transform: rotate(-45deg); }
+.piece-have { --piece-bg: var(--have); --piece-edge: var(--have-edge); }
+.piece-related { --piece-bg: var(--related); --piece-edge: var(--related-edge); }
+.piece-extra { --piece-bg: var(--extra); --piece-edge: var(--extra-edge); }
+.piece-missing { --piece-bg: var(--missing); --piece-edge: var(--missing-edge); border-style: dashed; }
+.piece-missing::after { border-style: dashed; }
+.piece-plain { --piece-bg: var(--surface-2); --piece-edge: var(--control-border); }
+.piece.is-flagged { outline: 2px dashed var(--warn); outline-offset: 3px; }
+.piece.is-rejected { opacity: .55; }
+.piece.is-rejected .piece-name { text-decoration: line-through; }
+.piece-name { font-weight: 700; overflow-wrap: anywhere; }
+.piece-alias, .piece-note { font-size: .8125rem; color: var(--piece-ink); opacity: .85; }
+.piece-note, .piece-flag { flex-basis: 100%; }
+.piece-flag { font-size: .8125rem; color: var(--warn); font-weight: 600; }
+.piece-group-label { display: flex; align-items: center; gap: .5rem; font-size: .9375rem; margin: .75rem 0 0; }
+.piece-group-label .count { font-size: .75rem; font-weight: 700; padding: 0 .45rem; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+.line-chips { display: inline-flex; flex-wrap: wrap; gap: .25rem; margin-left: auto; }
+.line-chip { display: inline-flex; align-items: center; min-height: 1.5rem; padding: 0 .45rem; border-radius: 999px; font-size: .75rem;
+             font-weight: 700; text-decoration: none; color: var(--piece-ink); background: var(--surface); border: 1px solid var(--piece-edge, var(--control-border)); }
+.line-chip:hover { border-width: 2px; padding: 0 calc(.45rem - 1px); }
+.line-chip.not-found { border: 1px dashed var(--danger); color: var(--danger); }
+
+/* ---------- Claude at work, and facts read out of a document ---------- */
+.status-box { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; padding: .85rem 1rem; margin-bottom: 1rem;
+              border-radius: var(--radius); background: var(--accent-soft); color: var(--ink); }
+.status-box p { margin: 0; }
+.spinner { width: 1.25rem; height: 1.25rem; border-radius: 50%; border: 3px solid var(--accent); border-right-color: transparent;
+           animation: spin .9s linear infinite; flex: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
+.notice-line { display: flex; gap: .5rem; align-items: center; padding: .55rem .8rem; border-radius: var(--radius);
+               background: var(--warn-soft); color: var(--warn); font-weight: 600; }
+.profile-facts { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 0 0 .5rem; }
+.profile-facts p { margin: 0; flex-basis: 100%; }
+.profile-headline { font-weight: 600; }

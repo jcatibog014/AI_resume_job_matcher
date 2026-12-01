@@ -1,0 +1,23 @@
+{# One skill as a puzzle piece, with its line chips. `skill` is a models.Skill; `piece` says its colour
+   (have, related, missing, extra, or plain for a document's own skills). #}
+{% macro skill_piece(skill, piece='plain', note=None, actions=None) %}
+  <li class="piece piece-{{ piece }}{% if skill.flag %} is-flagged{% endif %}{% if skill.review == 'rejected' %} is-rejected{% endif %}" id="skill-{{ skill.id }}">
+    <span class="piece-name">{{ skill.canonical }}</span>
+    {% if skill.canonical != skill.name and skill.name|lower != skill.canonical|lower %}<span class="piece-alias">as "{{ skill.name }}"</span>{% endif %}
+    {{ line_chips(skill.evidence) }}
+    {% if note %}<span class="piece-note">{{ note }}</span>{% endif %}
+    {% if skill.flag %}<span class="piece-flag">Check this: {{ skill.flag }}</span>{% endif %}
+    {% if caller %}{{ caller() }}{% endif %}
+  </li>
+{% endmacro %}
+
+{# "Line 7" chips: a click lights up that line (app.js setUpLineLinks); a tick when the quote was found
+   on its line, a dashed red edge when it wasn't. #}
+{% macro line_chips(evidence, prefix='') %}
+  <span class="line-chips">
+    {% for e in evidence %}
+      <a class="line-chip{% if e.found == false %} not-found{% endif %}" href="#{{ prefix }}line-{{ e.line }}" data-line-link="{{ prefix }}{{ e.line }}"
+         title="{{ '“' ~ e.quote ~ '”' }}{% if e.found == false %} (not found on this line){% endif %}">Line {{ e.line }}</a>
+    {% endfor %}
+  </span>
+{% endmacro %}

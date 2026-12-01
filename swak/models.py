@@ -8,9 +8,9 @@ with everything in it (ON DELETE CASCADE does the deleting).
 Times are naive UTC. Money is in MICRO-DOLLARS (1 = $0.000001), an int, so
 adding up many small Claude calls never collects float rounding errors.
 """
-from datetime import datetime
+from datetime import date, datetime
 
-from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, false
+from sqlalchemy import JSON, Boolean, Date, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, false
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .dates import utcnow
@@ -96,6 +96,14 @@ class Document(Base):
     hidden: Mapped[dict] = mapped_column(JSON, default=dict)
     # The demo's sample documents: their skills were written for the demo, not by Claude.
     sample: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    # Reading the skills (extract.py): new -> queued -> running -> ready | needs_review | failed
+    read_status: Mapped[str] = mapped_column(String(20), default="new", server_default="new")
+    read_at: Mapped[datetime | None] = mapped_column(DateTime)
+    # What Claude read besides the skills. A resume: {"headline", "roles", "education"};
+    # a job: {"title", "company", "location", "seniority", "min_years"}.
+    profile: Mapped[dict] = mapped_column(JSON, default=dict, server_default="{}")
+    # A resume's months of work, worked out by CODE from its roles' dates (overlaps counted once).
+    experience_months: Mapped[int | None] = mapped_column(Integer)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
 
@@ -120,3 +128,96 @@ class DocLine(Base):
     text: Mapped[str] = mapped_column(Text)
 
     document: Mapped[Document] = relationship(back_populates="lines")
+
+
+class Run(Base):
+    """One piece of Claude work: reading a document ("read") or judging a match ("judge"),
+    with every call it took, what they cost, and how it ended (runs.py)."""
+    __tablename__ = "runs"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(String(10))       # read, judge, advice
+    document_id: Mapped[int | None] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"), index=True)
+    # queued -> running -> done | needs_review | failed
+    status: Mapped[str] = mapped_column(String(20), default="queued", server_default="queued")
+    model: Mapped[str] = mapped_column(String(40))                 # the model asked for
+    served_model: Mapped[str | None] = mapped_column(String(40))   # the one that answered (a fallback may step in)
+    prompt_version: Mapped[str] = mapped_column(String(20))
+    effort: Mapped[str] = mapped_column(String(10), default="medium", server_default="medium")
+    practice: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    # The demo's sample runs: answers written for the demo, not by Claude. Free.
+    sample: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    attempts: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    input_tokens: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    output_tokens: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    cache_read_tokens: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    cache_write_tokens: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    cost_micros: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    estimate_micros: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    stop_reason: Mapped[str | None] = mapped_column(String(30))
+    error_code: Mapped[str | None] = mapped_column(String(30))
+    error: Mapped[str | None] = mapped_column(Text)
+    raw_output: Mapped[str | None] = mapped_column(Text)           # the last answer, as Claude wrote it
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime)
+
+    issues: Mapped[list["RunIssue"]] = relationship(back_populates="run", order_by="RunIssue.id",
+                                                    cascade="all, delete-orphan", passive_deletes=True)
+
+    @property
+    def seconds(self):
+        if self.started_at and self.finished_at:
+            return (self.finished_at - self.started_at).total_seconds()
+        return None
+
+
+class RunIssue(Base):
+    """One problem one attempt's answer had (schema.Problem), and whether a later attempt fixed it."""
+    __tablename__ = "run_issues"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    run_id: Mapped[int] = mapped_column(ForeignKey("runs.id", ondelete="CASCADE"), index=True)
+    attempt: Mapped[int] = mapped_column(Integer)
+    layer: Mapped[str] = mapped_column(String(20))     # schema, rules, grounding
+    path: Mapped[str] = mapped_column(String(120), default="")
+    message: Mapped[str] = mapped_column(Text)
+    fixed: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+
+    run: Mapped[Run] = relationship(back_populates="issues")
+
+
+class Skill(Base):
+    """One skill read out of a document, with the lines that show it."""
+    __tablename__ = "skills"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    document_id: Mapped[int] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"), index=True)
+    run_id: Mapped[int | None] = mapped_column(ForeignKey("runs.id", ondelete="SET NULL"), index=True)
+    position: Mapped[int] = mapped_column(Integer, default=0)
+    name: Mapped[str] = mapped_column(String(80))           # as Claude wrote it (or as the person edited it)
+    canonical: Mapped[str] = mapped_column(String(80))      # skills_catalog.canonical(name): what matching compares
+    category: Mapped[str] = mapped_column(String(20))       # schema.Category
+    importance: Mapped[str | None] = mapped_column(String(10))  # jobs: must or nice
+    # [{"line": 12, "quote": "...", "found": true}, ...]
+    evidence: Mapped[list] = mapped_column(JSON, default=list)
+    # Why a check doubted it, after the last repair turn. None = no doubt.
+    flag: Mapped[str | None] = mapped_column(Text)
+    # Proof & Review: unreviewed, accepted or rejected.
+    review: Mapped[str] = mapped_column(String(12), default="unreviewed", server_default="unreviewed")
+    edited: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class UsageEntry(Base):
+    """What one Claude call cost, for the daily spending cap (budget.py). Kept when a user is deleted."""
+    __tablename__ = "usage_ledger"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), index=True)
+    run_id: Mapped[int | None] = mapped_column(ForeignKey("runs.id", ondelete="SET NULL"), index=True)
+    day: Mapped[date] = mapped_column(Date, index=True)  # the UTC day
+    is_demo: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    cost_micros: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
