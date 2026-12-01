@@ -148,6 +148,31 @@ class JobProfile(BaseModel):
     _clean = field_validator("title")(_not_blank)
 
 
+# ---------- Judging a match ----------
+
+class Judgement(BaseModel):
+    """How the resume fits one skill the job asks for."""
+    model_config = ConfigDict(extra="forbid")
+    skill: str = Field(min_length=1, max_length=NAME_MAX, description="The skill's name exactly as it is listed to you.")
+    fit: Literal["have", "related", "missing"] = Field(description=(
+        "have = the resume shows this skill (by another name, or a clear example of doing it); "
+        "related = the resume shows something close that would transfer quickly (MySQL for PostgreSQL); "
+        "missing = the resume doesn't show it."))
+    resume_evidence: list[Evidence] = Field(max_length=3, description=(
+        "1 to 3 RESUME lines that show it, for have and related. An empty list for missing."))
+    reason: str = Field(min_length=1, max_length=240, description=(
+        "One short sentence to the job seeker saying why, naming the resume's words: "
+        "'Your report automation in Python shows scripting.'"))
+
+    _clean = field_validator("skill", "reason")(_not_blank)
+
+
+class MatchJudgement(BaseModel):
+    """Claude's judgement of every job skill the code couldn't match by name."""
+    model_config = ConfigDict(extra="forbid")
+    judgements: list[Judgement] = Field(max_length=40, description="One per listed skill, in the same order.")
+
+
 # ---------- Checking an answer ----------
 
 @dataclass

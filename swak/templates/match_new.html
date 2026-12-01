@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_head, csrf, select %}
+{% from "_icons.html" import icon %}
+{% block title %}Match a Resume - {{ APP_NAME }}{% endblock %}
+{% block content %}
+  {{ page_head('Match a Resume', back=url_for('matches.index'), back_label='Matches') }}
+  {% if not resumes or not jobs %}
+    <div class="card new-match">
+      <h2>{{ 'First, Add a Resume' if not resumes else 'First, Add a Job' }}</h2>
+      <p class="muted">A match needs one of your resumes and a job description.</p>
+      <div class="form-actions start">
+        {% if not resumes %}<a class="button" href="{{ url_for('resumes.new') }}">{{ icon('upload') }} Add a resume</a>{% endif %}
+        {% if not jobs %}<a class="button{% if not resumes %} button-quiet{% endif %}" href="{{ url_for('jobs.new') }}">{{ icon('plus') }} Add a job</a>{% endif %}
+      </div>
+    </div>
+  {% else %}
+    <form method="post" class="card stack new-match">
+      {{ csrf() }}
+      {% if errors.form %}<p class="form-error" role="alert">{{ errors.form }}</p>{% endif %}
+      <div class="two-fields">
+        {{ select('resume', 'Resume', resume_choices, chosen.resume, errors.resume, attrs='required') }}
+        {{ select('job', 'Job', job_choices, chosen.job, errors.job, attrs='required') }}
+      </div>
+      <p class="muted">Swak reads the resume and the job if it hasn't yet, matches the skills it can by name, and asks
+        {{ 'practice mode' if practice else model_label }} about the rest. It takes about a minute.
+        {% if starts_left is not none %}Claude turns left today: {{ starts_left }}.{% endif %}</p>
+      <div class="form-actions">
+        <a class="button button-quiet" href="{{ url_for('matches.index') }}">Cancel</a>
+        <button class="button" type="submit">{{ icon('match') }} Run the match</button>
+      </div>
+    </form>
+  {% endif %}
+{% endblock %}

@@ -139,6 +139,7 @@ class Run(Base):
     user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     kind: Mapped[str] = mapped_column(String(10))       # read, judge, advice
     document_id: Mapped[int | None] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"), index=True)
+    match_id: Mapped[int | None] = mapped_column(ForeignKey("matches.id", ondelete="CASCADE"), index=True)
     # queued -> running -> done | needs_review | failed
     status: Mapped[str] = mapped_column(String(20), default="queued", server_default="queued")
     model: Mapped[str] = mapped_column(String(40))                 # the model asked for
@@ -221,3 +222,62 @@ class UsageEntry(Base):
     is_demo: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     cost_micros: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class Match(Base):
+    """One resume against one job: the fit of every skill the job asks for, and the score (match.py).
+    One per resume and job: matching again replaces its items."""
+    __tablename__ = "matches"
+    __table_args__ = (UniqueConstraint("resume_id", "job_id"), {"sqlite_autoincrement": True})
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    resume_id: Mapped[int] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"))
+    job_id: Mapped[int] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"), index=True)
+    # queued -> running -> ready | needs_review | failed
+    status: Mapped[str] = mapped_column(String(20), default="queued", server_default="queued")
+    # What the work is doing now, in words for the page ("Reading the job post")
+    step: Mapped[str | None] = mapped_column(String(80))
+    error: Mapped[str | None] = mapped_column(Text)
+    # The score (0-100) and how it was worked out, by CODE (match.score): {"rows": [...], "earned": ..., ...}
+    score: Mapped[int | None] = mapped_column(Integer)
+    breakdown: Mapped[dict] = mapped_column(JSON, default=dict, server_default="{}")
+    # The demo's sample matches: judged for the demo, not by Claude.
+    sample: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime)
+
+    resume: Mapped[Document] = relationship(foreign_keys=[resume_id])
+    job: Mapped[Document] = relationship(foreign_keys=[job_id])
+    items: Mapped[list["MatchItem"]] = relationship(back_populates="match", order_by="MatchItem.position",
+                                                    cascade="all, delete-orphan", passive_deletes=True)
+
+
+class MatchItem(Base):
+    """One skill the job asks for, and how the resume fits it.
+
+    fit: have (100%), related (50%), missing (0), or covered (the job accepts another skill
+    you have instead: "Tableau OR Power BI"; it doesn't count either way).
+    decided_by: catalog (code: same name or alias, or the same family), claude, or person (Proof & Review).
+    The job skill's words are copied here, so reading the job again never changes an old match.
+    """
+    __tablename__ = "match_items"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    match_id: Mapped[int] = mapped_column(ForeignKey("matches.id", ondelete="CASCADE"), index=True)
+    run_id: Mapped[int | None] = mapped_column(ForeignKey("runs.id", ondelete="SET NULL"), index=True)
+    position: Mapped[int] = mapped_column(Integer, default=0)
+    skill: Mapped[str] = mapped_column(String(80))          # the job skill's canonical name
+    importance: Mapped[str] = mapped_column(String(10))     # must or nice
+    category: Mapped[str] = mapped_column(String(20))
+    job_evidence: Mapped[list] = mapped_column(JSON, default=list)
+    fit: Mapped[str] = mapped_column(String(10))            # have, related, missing, covered
+    decided_by: Mapped[str] = mapped_column(String(10))     # catalog, claude, person
+    resume_skill: Mapped[str | None] = mapped_column(String(80))  # the resume skill it matched, if any
+    resume_evidence: Mapped[list] = mapped_column(JSON, default=list)
+    reason: Mapped[str | None] = mapped_column(Text)
+    flag: Mapped[str | None] = mapped_column(Text)
+    # Proof & Review: unreviewed, accepted or rejected (stage 5).
+    review: Mapped[str] = mapped_column(String(12), default="unreviewed", server_default="unreviewed")
+
+    match: Mapped[Match] = relationship(back_populates="items")

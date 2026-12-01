@@ -158,3 +158,34 @@ def experience_months(roles, read_on):
     if current:
         total += months_between(*current)
     return total
+
+
+# ---------- Judging a match ----------
+
+def review_judgement(answer, asked, resume_lines, found):
+    """Layer 3 for a MatchJudgement: every listed skill judged once, and the resume quotes real."""
+    problems = []
+    wanted = {skills_catalog.key(name): name for name in asked}
+    seen = set()
+    for i, entry in enumerate(answer.judgements):
+        key = skills_catalog.key(entry.skill)
+        if key not in wanted:
+            problems.append(Problem("grounding", f"judgements.{i}.skill",
+                                    f"\"{entry.skill}\" isn't one of the listed skills; use the names exactly as listed"))
+            continue
+        if key in seen:
+            problems.append(Problem("rules", f"judgements.{i}.skill", f"{entry.skill} is judged twice; judge each skill once"))
+            continue
+        seen.add(key)
+        if entry.fit in ("have", "related") and not entry.resume_evidence:
+            problems.append(Problem("rules", f"judgements.{i}.resume_evidence",
+                                    f"{entry.fit} needs the resume line that shows it"))
+        if entry.fit == "missing" and entry.resume_evidence:
+            problems.append(Problem("rules", f"judgements.{i}.resume_evidence",
+                                    "a missing skill has no resume lines; if a line shows something close, it is related"))
+        problems += check_evidence(entry.resume_evidence, resume_lines, f"judgements.{i}.resume_evidence", found,
+                                   ("judgements", i))
+    left_out = [name for key, name in wanted.items() if key not in seen]
+    if left_out:
+        problems.append(Problem("grounding", "judgements", "these skills weren't judged: " + ", ".join(left_out)))
+    return problems

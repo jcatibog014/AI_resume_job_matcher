@@ -225,7 +225,7 @@ function setUpStatusWatch() {
   setTimeout(check, 2000);
 }
 
-// An evidence chip ("Line 12") lights up that transcript line and scrolls to it.
+// A line chip ("Line 12") lights up that document line and scrolls to it.
 function setUpLineLinks() {
   document.addEventListener("click", (event) => {
     const link = event.target.closest("[data-line-link]");
@@ -233,6 +233,8 @@ function setUpLineLinks() {
     const line = document.getElementById(`line-${link.dataset.lineLink}`);
     if (!line) return;
     event.preventDefault();
+    // A line inside a folded part of the page (the match page's documents): unfold it first.
+    for (let fold = line.closest("details"); fold; fold = fold.parentElement.closest("details")) fold.open = true;
     document.querySelectorAll(".lines li.is-lit").forEach((lit) => lit.classList.remove("is-lit"));
     line.classList.add("is-lit");
     line.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });

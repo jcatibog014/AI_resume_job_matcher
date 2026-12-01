@@ -1,0 +1,18 @@
+{% from "_icons.html" import icon %}
+{% from "_score.html" import score_tag %}
+<section class="card" id="matches">
+  <h2>Matches</h2>
+  {% if doc_matches %}
+    <ul class="mini-list">
+      {% for m in doc_matches %}
+        <li>
+          <a href="{{ url_for('matches.show', match_id=m.id) }}">{{ m.job.title if document.is_resume else m.resume.title }}</a>
+          {{ score_tag(m, verdict) }}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">{{ 'This resume has no matches yet.' if document.is_resume else 'No resume has been matched to this job yet.' }}</p>
+  {% endif %}
+  <a class="button button-quiet button-block" href="{{ url_for('matches.new', **({'resume': document.id} if document.is_resume else {'job': document.id})) }}">{{ icon('match') }} {{ 'Match with a job' if document.is_resume else 'Match a resume' }}</a>
+</section>

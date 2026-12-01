@@ -13,11 +13,11 @@
 
 {# "Line 7" chips: a click lights up that line (app.js setUpLineLinks); a tick when the quote was found
    on its line, a dashed red edge when it wasn't. #}
-{% macro line_chips(evidence, prefix='') %}
+{% macro line_chips(evidence, prefix='', label=None) %}
   <span class="line-chips">
     {% for e in evidence %}
-      <a class="line-chip{% if e.found == false %} not-found{% endif %}" href="#{{ prefix }}line-{{ e.line }}" data-line-link="{{ prefix }}{{ e.line }}"
-         title="{{ '“' ~ e.quote ~ '”' }}{% if e.found == false %} (not found on this line){% endif %}">Line {{ e.line }}</a>
+      <a class="line-chip{% if e.found == false %} not-found{% endif %}" href="#line-{{ prefix }}{{ e.line }}" data-line-link="{{ prefix }}{{ e.line }}"
+         title="{{ '“' ~ e.quote ~ '”' }}{% if e.found == false %} (not found on this line){% endif %}">{{ label or 'Line' }} {{ e.line }}</a>
     {% endfor %}
   </span>
 {% endmacro %}

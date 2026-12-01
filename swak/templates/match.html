@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_head, csrf %}
+{% from "_icons.html" import icon %}
+{% from "_skill.html" import line_chips %}
+{% from "_score.html" import gauge %}
+{% set busy = match.status in ('queued', 'running') %}
+{% set job = match.job %}
+{% set resume = match.resume %}
+{% block title %}Match: {{ job.title }} - {{ APP_NAME }}{% endblock %}
+
+{# One job skill and how the resume fits it, as a puzzle piece. #}
+{% macro item_piece(item) %}
+  <li class="piece piece-{{ 'plain' if item.fit == 'covered' else item.fit }}{% if item.flag %} is-flagged{% endif %}" id="item-{{ item.id }}">
+    <span class="piece-name">{{ item.skill }}</span>
+    <span class="piece-tag">{{ 'Must-have' if item.importance == 'must' else 'Nice to have' }}</span>
+    {% if item.reason %}<span class="piece-note">{{ item.reason }}</span>{% endif %}
+    <span class="piece-proof">
+      {{ line_chips(item.job_evidence, 'j-', 'Job') }}
+      {% if item.resume_evidence %}{{ line_chips(item.resume_evidence, 'r-', 'Resume') }}{% endif %}
+    </span>
+    <span class="piece-by">{{ 'Judged by practice mode' if item.decided_by == 'claude' and judged_in_practice else decided_words.get(item.decided_by, item.decided_by) }}</span>
+    {% if item.flag %}<span class="piece-flag">Check this: {{ item.flag }}</span>{% endif %}
+    {% for t in item_templates or [] %}{% include t %}{% endfor %}
+  </li>
+{% endmacro %}
+
+{% block content %}
+  {% call page_head(job.title, back=url_for('matches.index'), back_label='Matches') %}
+    {% if not busy and not match.sample %}
+      <form method="post" action="{{ url_for('matches.again', match_id=match.id) }}"
+            data-confirm="Match again? The fits are worked out again from the skills as they are now, and your changes to this match are replaced.">
+        {{ csrf() }}<button class="button button-quiet" type="submit">{{ icon('retry') }} Match again</button>
+      </form>
+    {% endif %}
+  {% endcall %}
+  <p class="doc-facts">
+    <span>{{ icon('job') }} <span><a href="{{ url_for('jobs.show', document_id=job.id) }}">{{ job.company or 'The job post' }}</a>{% if job.location %}, {{ job.location }}{% endif %}</span></span>
+    <span>{{ icon('resume') }} <a href="{{ url_for('resumes.show', document_id=resume.id) }}">{{ resume.title }}</a></span>
+    {% if match.finished_at %}<span>Matched {{ match.finished_at|short_day }}</span>{% endif %}
+    {% if match.sample %}<span class="pill">Sample</span>{% endif %}
+  </p>
+
+  {% if busy %}
+    <div class="card">
+      <div class="status-box" data-status-url="{{ url_for('matches.status', match_id=match.id) }}" role="status">
+        <span class="spinner" aria-hidden="true"></span>
+        <p data-status-words>{{ match.step or 'Matching' }}...</p>
+        <p class="muted no-js-only">Reload the page to see when it is done.</p>
+      </div>
+    </div>
+  {% elif match.status == 'failed' %}
+    <div class="card"><p class="form-error" role="alert">{{ match.error }}</p></div>
+  {% endif %}
+
+  {% if match.items and not busy %}
+  <div class="match-layout">
+    <div class="match-main">
+      <section class="card score-card" aria-labelledby="score-heading">
+        <div class="score-big">
+          <span class="score-number" id="score-heading"><strong>{{ match.score if match.score is not none else '-' }}</strong><small>/100</small></span>
+          <span class="score-verdict verdict-{{ (verdict_word or '')|lower|replace(' ', '-') }}">{{ verdict_word }}</span>
+        </div>
+        <div class="score-words">
+          {{ gauge(match.score) }}
+          <p>{{ verdict_sentence }}</p>
+          <p class="score-counts">
+            <span class="count-pill count-have">{{ tally.have }} you have</span>
+            <span class="count-pill count-related">{{ tally.related }} related</span>
+            <span class="count-pill count-missing">{{ tally.missing }} missing</span>
+            {% if tally.covered %}<span class="count-pill">{{ tally.covered }} covered</span>{% endif %}
+          </p>
+        </div>
+      </section>
+
+      {% for t in main_templates %}{% include t %}{% endfor %}
+
+      <section class="card fit-board" aria-labelledby="fit-heading">
+        <h2 id="fit-heading" class="visually-hidden">Skill by Skill</h2>
+        <div class="fit-columns">
+          {% for fit, label, piece in columns %}
+            <div class="fit-column fit-{{ fit }}">
+              <h3>{{ label }} <span class="count">{{ by_fit[fit]|length }}</span></h3>
+              {% if by_fit[fit] %}
+                <ul class="pieces pieces-column">{% for item in by_fit[fit] %}{{ item_piece(item) }}{% endfor %}</ul>
+              {% else %}
+                <p class="muted small">{{ {'have': 'None yet.', 'related': 'None.', 'missing': 'Nothing is missing.'}[fit] }}</p>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+        {% if by_fit.covered %}
+          <h3 class="piece-group-label">Covered by Another Choice <span class="count">{{ by_fit.covered|length }}</span></h3>
+          <ul class="pieces">{% for item in by_fit.covered %}{{ item_piece(item) }}{% endfor %}</ul>
+        {% endif %}
+        {% if extra_skills %}
+          <h3 class="piece-group-label">Your Extra Strengths <span class="count">{{ extra_skills|length }}</span></h3>
+          <p class="muted small">Skills on your resume that this job didn't ask for. They don't change the score, but they can set you apart.</p>
+          <ul class="extra-list">
+            {% for skill in extra_skills[:16] %}<li class="extra-chip">{{ skill.canonical }}</li>{% endfor %}
+          </ul>
+        {% endif %}
+      </section>
+    </div>
+
+    <aside class="match-side">
+      {% set b = match.breakdown %}
+      <section class="card why-card" id="why" aria-labelledby="why-heading">
+        <h2 id="why-heading">Why This Score</h2>
+        <p class="muted small">Worked out by Swak's code, not by Claude: must-haves count 2, nice-to-haves 1. You get all the points for a skill you have, half for a related one, none for a missing one.</p>
+        <table class="table why-table">
+          <thead><tr><th>Skill</th><th>Fit</th><th class="num">Points</th></tr></thead>
+          <tbody>
+            {% for row in b.rows %}
+              <tr class="why-{{ row.fit }}">
+                <td>{{ row.skill }}<small>{{ 'Must-have' if row.importance == 'must' else 'Nice to have' }}</small></td>
+                <td>{{ fit_words[row.fit] }}</td>
+                <td class="num">{{ row.points|trim_number }} of {{ row.weight }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr><th colspan="2">Skills: {{ b.earned|trim_number }} of {{ b.possible }} points</th><td class="num">{{ b.skills_percent }}%</td></tr>
+            {% if b.experience %}
+              <tr><th colspan="2">Experience: the job asks for {{ b.experience.asked_years }}+ years; you have {{ (b.experience.months / 12)|round(1)|trim_number }} years
+                {% if b.penalty %}({{ b.experience.short_years|trim_number }} short: {{ year_penalty }} points a year, at most {{ max_penalty }}){% endif %}</th>
+                <td class="num">{{ '-' ~ b.penalty if b.penalty else '0' }}</td></tr>
+            {% endif %}
+            <tr class="why-total"><th colspan="2">Score</th><td class="num">{{ match.score }}</td></tr>
+          </tfoot>
+        </table>
+      </section>
+      {% for t in side_templates %}{% include t %}{% endfor %}
+      <section class="card how-card">
+        <h2>How This Match Was Made</h2>
+        {% if match.sample %}
+          <p class="muted">A sample match, written for the demo. It costs nothing.</p>
+        {% else %}
+          <ul class="mini-list">
+            {% for run in match_runs %}
+              <li><span>{{ {'read': 'Read the ' ~ ('resume' if run.document_id == resume.id else 'job post'), 'judge': 'Judged the unsure skills', 'advice': 'Gap advice'}.get(run.kind, run.kind) }}</span>
+                <small>{{ 'practice mode' if run.practice else (run.served_model or run.model) }}{% if run.attempts > 1 %}, {{ run.attempts }} tries{% endif %}{% if not run.practice %}, {{ run.cost_micros|dollars }}{% endif %}</small></li>
+            {% else %}
+              <li><span>Every skill was matched by name: no Claude call was needed.</span></li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+        <p class="muted small">Click a "Job" or "Resume" line on any piece to see the words it came from.</p>
+      </section>
+    </aside>
+  </div>
+
+  <section class="proof-docs" aria-label="The two documents">
+    <details class="card proof-doc" id="resume-lines">
+      <summary><h2>The Resume, Line by Line</h2></summary>
+      {% for section, section_label, rows in resume_groups %}
+        <h3 class="doc-section-label">{{ section_label }}</h3>
+        <ol class="lines">{% for row in rows %}<li id="line-r-{{ row.n }}"{% if row.heading %} class="is-heading"{% endif %}><span class="line-n">{{ row.n }}</span><span class="line-text">{{ row.text }}</span></li>{% endfor %}</ol>
+      {% endfor %}
+    </details>
+    <details class="card proof-doc" id="job-lines">
+      <summary><h2>The Job Post, Line by Line</h2></summary>
+      {% for section, section_label, rows in job_groups %}
+        <h3 class="doc-section-label">{{ section_label }}</h3>
+        <ol class="lines">{% for row in rows %}<li id="line-j-{{ row.n }}"{% if row.heading %} class="is-heading"{% endif %}><span class="line-n">{{ row.n }}</span><span class="line-text">{{ row.text }}</span></li>{% endfor %}</ol>
+      {% endfor %}
+    </details>
+  </section>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('matches.delete', match_id=match.id) }}" class="delete-row" data-confirm="Delete this match? The resume and the job stay.">
+    {{ csrf() }}<button class="link-button danger" type="submit">Delete this match</button>
+  </form>
+{% endblock %}

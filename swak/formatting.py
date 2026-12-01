@@ -75,6 +75,13 @@ def plural(n, word, many=None):
     return f"{n} {word if n == 1 else (many or word + 's')}"
 
 
+def trim_number(value):
+    """2.0 -> '2', 1.5 -> '1.5', 13.0 -> '13' (points on the Why This Score table)."""
+    if value is None:
+        return ""
+    return f"{value:g}" if isinstance(value, float) else str(value)
+
+
 def source_words(document):
     """How a document came in, in words: "PDF file", "Job link", "Send to Swak"."""
     from .documents import SOURCE_WORDS
@@ -84,5 +91,5 @@ def source_words(document):
 def init_app(app):
     app.jinja_env.filters.update(day=day, short_day=short_day, when=when, ago=ago, number=number,
                                  dollars=pricing.dollars, cents=pricing.cents, seconds=seconds,
-                                 percent=percent)
+                                 percent=percent, trim_number=trim_number)
     app.jinja_env.globals.update(plural=plural, source_words=source_words)
