@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Swak's mark: a green jigsaw piece with a white tick (the resume fits). No background. -->
+  <path d="M10 20 H25 a7 7 0 1 1 14 0 H50 V30 a7 7 0 1 1 0 14 V56 H10 V44 a7 7 0 1 0 0 -14 Z"
+        fill="#2f9a58" stroke="#1f6e3e" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M19 38.5 l7 7 l14 -15" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

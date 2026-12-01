@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_head %}
+{% from "_icons.html" import icon %}
+{% block title %}Home - {{ APP_NAME }}{% endblock %}
+{% block content %}
+  {{ page_head('Hello, ' ~ g.user.first_name) }}
+  {# Three puzzle pieces: the three steps. Each step shows its count and button once that part exists. #}
+  <ol class="steps">
+    <li class="step step-resume">
+      <span class="step-number" aria-hidden="true">1</span>
+      <h2>Add Your Resume</h2>
+      <p>Upload a PDF or Word file, or paste the text. Swak reads it into numbered lines and hides your contact details.</p>
+      {% if has_page('resumes.new') %}<a class="button button-quiet" href="{{ url_for('resumes.new') }}">{{ icon('upload') }} Add a resume</a>{% endif %}
+    </li>
+    <li class="step step-job">
+      <span class="step-number" aria-hidden="true">2</span>
+      <h2>Add a Job</h2>
+      <p>Paste a job description, import it from a link, send it from LinkedIn or JobStreet with one click, or find one.</p>
+      {% if has_page('jobs.new') %}<a class="button button-quiet" href="{{ url_for('jobs.new') }}">{{ icon('plus') }} Add a job</a>{% endif %}
+    </li>
+    <li class="step step-match">
+      <span class="step-number" aria-hidden="true">3</span>
+      <h2>See the Fit</h2>
+      <p>Swak shows the skills you have, the related ones and the missing ones, with the line each came from, and a score you can check.</p>
+      {% if has_page('matches.new') %}<a class="button" href="{{ url_for('matches.new') }}">{{ icon('match') }} Match a resume</a>{% endif %}
+    </li>
+  </ol>
+  {% for panel in home_panels or [] %}{% include panel %}{% endfor %}
+{% endblock %}
