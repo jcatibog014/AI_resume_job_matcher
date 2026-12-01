@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_head, empty %}
+{% from "_icons.html" import icon %}
+{% block title %}Jobs - {{ APP_NAME }}{% endblock %}
+{% block content %}
+  {% call page_head('Jobs') %}
+    {% if has_page('jobs.compare') and items|length > 1 %}<a class="button button-quiet" href="{{ url_for('jobs.compare') }}">{{ icon('compare') }} Compare</a>{% endif %}
+    <a class="button" href="{{ url_for('jobs.new') }}">{{ icon('plus') }} Add a job</a>
+  {% endcall %}
+  {% block jobs_list %}
+  {% if items %}
+    <div class="table-wrap card table-card">
+      <table class="table job-table">
+        <thead><tr><th>Job</th><th>Place</th><th>From</th><th>Added</th></tr></thead>
+        <tbody>
+          {% for job in items %}
+            <tr>
+              <td class="col-job"><a href="{{ url_for('jobs.show', document_id=job.id) }}">{{ job.title }}</a>{% if job.company %}<small>{{ job.company }}</small>{% endif %}</td>
+              <td>{{ job.location or '-' }}</td>
+              <td>{{ source_words(job) }}</td>
+              <td>{{ job.created_at|short_day }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {% call empty('No Jobs Yet', 'Paste a job description, import one from a link, or send one from LinkedIn or JobStreet.') %}
+      <a class="button" href="{{ url_for('jobs.new') }}">{{ icon('plus') }} Add a job</a>
+    {% endcall %}
+  {% endif %}
+  {% endblock %}
+{% endblock %}

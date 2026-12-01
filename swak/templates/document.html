@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_head, csrf, field %}
+{% from "_icons.html" import icon %}
+{% set is_resume = document.is_resume %}
+{% set list_page = 'resumes' if is_resume else 'jobs' %}
+{% block title %}{{ document.title }} - {{ APP_NAME }}{% endblock %}
+{% block content %}
+  {% call page_head(document.title, back=url_for(list_page ~ '.index'), back_label='Resumes' if is_resume else 'Jobs') %}
+    {% for t in head_templates %}{% include t %}{% endfor %}
+  {% endcall %}
+  <p class="doc-facts">
+    {% if not is_resume and document.company %}<span>{{ icon('job') }} {{ document.company }}</span>{% endif %}
+    {% if not is_resume and document.location %}<span>{{ document.location }}</span>{% endif %}
+    <span>{{ source_words(document) }}{% if document.source_name and document.source_kind in ('pdf', 'docx', 'txt') %}: {{ document.source_name }}{% endif %}</span>
+    <span>{{ document.line_count|number }} lines, {{ document.word_count|number }} words</span>
+    {% if document.url %}<a href="{{ document.url }}" target="_blank" rel="noopener noreferrer">{{ icon('external') }} Job post<span class="visually-hidden"> (opens in a new tab)</span></a>{% endif %}
+    {% if document.sample %}<span class="pill">Sample</span>{% endif %}
+  </p>
+
+  <div class="doc-layout">
+    <div class="doc-main">
+      {% for t in main_templates %}{% include t %}{% endfor %}
+      <section class="card" id="document-text" aria-labelledby="text-heading">
+        <div class="row-between card-head">
+          <h2 id="text-heading">{{ 'The Resume' if is_resume else 'The Job Post' }}, Line by Line</h2>
+          {% if hidden_words %}<p class="hidden-note">{{ icon('eye-off') }} Hidden before saving: {{ hidden_words }}</p>{% endif %}
+        </div>
+        {% for section, section_label, rows in groups %}
+          <div class="doc-section section-{{ section }}">
+            <h3 class="doc-section-label">{{ section_label }}</h3>
+            <ol class="lines">
+              {% for row in rows %}
+                <li id="line-{{ row.n }}"{% if row.heading %} class="is-heading"{% endif %}><span class="line-n">{{ row.n }}</span><span class="line-text">{{ row.text }}</span></li>
+              {% endfor %}
+            </ol>
+          </div>
+        {% endfor %}
+      </section>
+    </div>
+
+    <aside class="doc-side">
+      {% for t in side_templates %}{% include t %}{% endfor %}
+      <section class="card" id="details">
+        <h2>Details</h2>
+        <form method="post" action="{{ url_for(list_page ~ '.details', document_id=document.id) }}" class="stack">
+          {{ csrf() }}
+          {{ field('title', 'Name' if is_resume else 'Job title', document.title, attrs='required maxlength="160"') }}
+          {% if not is_resume %}
+            {{ field('company', 'Company', document.company, attrs='maxlength="120"') }}
+            {{ field('location', 'Place', document.location, attrs='maxlength="120"') }}
+            {{ field('url', 'Link to the job post', document.url, type='url', attrs='maxlength="500" placeholder="https://"') }}
+          {% endif %}
+          <div class="form-actions"><button class="button" type="submit" data-watch-changes>Save</button></div>
+        </form>
+      </section>
+      <section class="card">
+        <h2>{{ 'Delete This Resume' if is_resume else 'Delete This Job' }}</h2>
+        <form method="post" action="{{ url_for(list_page ~ '.delete', document_id=document.id) }}" class="row-between"
+              data-confirm="Delete &quot;{{ document.title }}&quot;? Its matches are deleted with it.">
+          {{ csrf() }}
+          <p class="muted">Its matches go with it.</p>
+          <button class="button button-danger" type="submit">{{ icon('trash') }} Delete</button>
+        </form>
+      </section>
+    </aside>
+  </div>
+{% endblock %}

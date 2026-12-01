@@ -247,14 +247,14 @@ code, .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; f
 summary.button { list-style: none; }
 summary.button::-webkit-details-marker { display: none; }
 
-.stack { display: grid; gap: 1rem; }
+.stack { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
 .field { display: grid; gap: .3rem; }
 .field-label { font-weight: 700; }
 .hint { font-weight: 400; color: var(--muted); font-size: .875rem; }
 .field-note { font-size: .875rem; color: var(--muted); }
 .field-error, .form-error { color: var(--danger); font-weight: 600; margin: 0; }
 .form-error { background: var(--danger-soft); padding: .6rem .8rem; border-radius: var(--radius); margin-bottom: 1rem; }
-input[type="text"], input[type="email"], input[type="password"], input[type="date"], input[type="search"], input[type="number"],
+input[type="text"], input[type="email"], input[type="password"], input[type="date"], input[type="search"], input[type="number"], input[type="url"],
 select, textarea {
   font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--control-border);
   border-radius: var(--radius); min-height: var(--control-height); padding: .45rem .7rem; width: 100%; max-width: 40rem;
@@ -381,3 +381,62 @@ table.table { width: 100%; border-collapse: collapse; }
   :root:not([data-theme="light"]) .step-job { --step-colour: #f0a062; }
   :root:not([data-theme="light"]) .step-match { --step-colour: #5fc184; }
 }
+
+/* ---------- Resumes and jobs: lists ---------- */
+.doc-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem;
+            grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr)); }
+.doc-card a { display: grid; grid-template-columns: auto 1fr; gap: .25rem .75rem; align-items: start; height: 100%;
+              padding: 1rem 1.1rem; background: var(--surface); color: var(--ink); text-decoration: none;
+              border: 1px solid var(--rule); border-radius: var(--radius); box-shadow: var(--shadow); transition: transform .15s, box-shadow .15s; }
+.doc-card a:hover, .doc-card a:focus-visible { transform: translateY(-2px); box-shadow: var(--lift); }
+.doc-card-icon { grid-row: span 3; width: 2.5rem; height: 2.5rem; border-radius: var(--radius); display: grid; place-items: center;
+                 background: var(--extra); color: var(--extra-edge); }
+.doc-card-title { font-weight: 700; font-size: 1.05rem; overflow-wrap: anywhere; }
+.doc-card-meta { color: var(--muted); font-size: .875rem; }
+.doc-card .pill { justify-self: start; }
+.table-card { padding: 0; }
+.table-card .table th:first-child, .table-card .table td:first-child { padding-left: 1.1rem; }
+.col-job a { font-weight: 700; }
+.col-job small { display: block; color: var(--muted); }
+
+/* ---------- Adding a resume or a job ---------- */
+.new-doc { display: grid; gap: 1rem; }
+.new-doc > * { min-width: 0; }
+.new-doc-form textarea { max-width: none; min-height: 16rem; }
+.new-doc h2 { margin: 0; }
+.two-fields { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); }
+.two-fields > * { min-width: 0; }
+.two-fields input { max-width: none; }
+.drop-box { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; padding: 1rem; border: 2px dashed var(--control-border);
+            border-radius: var(--radius); background: var(--surface-2); cursor: pointer; }
+.drop-box:hover { border-color: var(--accent); }
+.drop-box > span { display: grid; flex: 0 1 auto; }
+.drop-box input { flex: 1 1 14rem; min-width: 0; }
+.or-line.wide { width: 100%; margin: 0; }
+.privacy-note { display: flex; gap: .5rem; align-items: flex-start; color: var(--muted); font-size: .9rem; margin: 0; }
+.privacy-note svg { flex: none; margin-top: .15rem; }
+
+/* ---------- A resume's or a job's page ---------- */
+.doc-facts { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; align-items: center; color: var(--muted); margin: -.5rem 0 1.25rem; }
+.doc-facts > span, .doc-facts > a { display: inline-flex; align-items: center; gap: .35rem; }
+.doc-layout { display: grid; gap: 1.25rem; align-items: start; }
+.doc-main, .doc-side { display: grid; gap: 1rem; min-width: 0; }
+.doc-main .card + .card, .doc-side .card + .card { margin-top: 0; }
+.doc-side input { max-width: none; }
+@media (min-width: 72rem) {
+  .doc-layout { grid-template-columns: minmax(0, 1fr) 22rem; }
+  .doc-side { position: sticky; top: 1rem; }
+}
+.card-head { margin-bottom: .75rem; }
+.card-head h2 { margin: 0; }
+.hidden-note { display: inline-flex; align-items: center; gap: .4rem; margin: 0; font-size: .875rem; color: var(--muted);
+               background: var(--surface-2); padding: .25rem .7rem; border-radius: 999px; }
+.doc-section + .doc-section { margin-top: 1rem; }
+.doc-section-label { font-size: .8125rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 .25rem; }
+.lines { list-style: none; margin: 0; padding: 0; }
+.lines li { display: grid; grid-template-columns: 2.6rem 1fr; gap: .5rem; padding: .35rem .4rem; border-radius: 6px; scroll-margin-top: 5rem; }
+.lines li + li { border-top: 1px dashed var(--rule); }
+.lines li.is-heading .line-text { font-weight: 700; }
+.line-n { color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; font-size: .875rem; padding-top: .1rem; }
+.line-text { overflow-wrap: anywhere; }
+.lines li:target, .lines li.is-lit { background: var(--highlight); }

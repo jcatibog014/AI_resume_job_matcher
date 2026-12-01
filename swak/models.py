@@ -10,8 +10,8 @@ adding up many small Claude calls never collects float rounding errors.
 """
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, Integer, String, Text, false
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, false
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .dates import utcnow
 from .db import Base
@@ -69,3 +69,54 @@ class Setting(Base):
 
     key: Mapped[str] = mapped_column(String(40), primary_key=True)
     value: Mapped[str] = mapped_column(Text)
+
+
+class Document(Base):
+    """A resume or a job description (role), as numbered lines (DocLine rows).
+
+    Resumes and jobs share one table because they are read the same way (parsing.py)
+    and a match points at one of each. Jobs also have a company, a place and where they came from.
+    """
+    __tablename__ = "documents"
+    __table_args__ = {"sqlite_autoincrement": True}
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    role: Mapped[str] = mapped_column(String(10))            # resume or job
+    title: Mapped[str] = mapped_column(String(160))
+    company: Mapped[str | None] = mapped_column(String(120))   # jobs only
+    location: Mapped[str | None] = mapped_column(String(120))  # jobs only
+    url: Mapped[str | None] = mapped_column(String(500))       # where the job post is
+    # How it came in: paste, pdf, docx, txt, link, bookmark, search, api (views say it in words)
+    source_kind: Mapped[str] = mapped_column(String(10))
+    source_name: Mapped[str | None] = mapped_column(String(200))  # the uploaded file's name, or the job site
+    line_count: Mapped[int] = mapped_column(Integer, default=0)
+    word_count: Mapped[int] = mapped_column(Integer, default=0)
+    # What parsing.hide_details hid before saving: {"email": 1, "phone number": 1}
+    hidden: Mapped[dict] = mapped_column(JSON, default=dict)
+    # The demo's sample documents: their skills were written for the demo, not by Claude.
+    sample: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+    lines: Mapped[list["DocLine"]] = relationship(back_populates="document", order_by="DocLine.n",
+                                                  cascade="all, delete-orphan", passive_deletes=True)
+
+    @property
+    def is_resume(self):
+        return self.role == "resume"
+
+
+class DocLine(Base):
+    """One numbered line of a document. The numbers never change once saved: skills quote them."""
+    __tablename__ = "doc_lines"
+    __table_args__ = (UniqueConstraint("document_id", "n"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    document_id: Mapped[int] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"))
+    n: Mapped[int] = mapped_column(Integer)
+    section: Mapped[str] = mapped_column(String(30))
+    heading: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    text: Mapped[str] = mapped_column(Text)
+
+    document: Mapped[Document] = relationship(back_populates="lines")

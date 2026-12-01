@@ -75,8 +75,14 @@ def plural(n, word, many=None):
     return f"{n} {word if n == 1 else (many or word + 's')}"
 
 
+def source_words(document):
+    """How a document came in, in words: "PDF file", "Job link", "Send to Swak"."""
+    from .documents import SOURCE_WORDS
+    return SOURCE_WORDS.get(document.source_kind, document.source_kind)
+
+
 def init_app(app):
     app.jinja_env.filters.update(day=day, short_day=short_day, when=when, ago=ago, number=number,
                                  dollars=pricing.dollars, cents=pricing.cents, seconds=seconds,
                                  percent=percent)
-    app.jinja_env.globals.update(plural=plural)
+    app.jinja_env.globals.update(plural=plural, source_words=source_words)
