@@ -1,0 +1,22 @@
+{% from "_icons.html" import icon %}
+<section class="card" id="send-to-swak">
+  <h2>Send to Swak Button</h2>
+  <p class="muted">A browser bookmark that sends the job post you are reading on LinkedIn, JobStreet or any other site to Swak. It copies only the page you are looking at, like copy and paste, and nothing is saved until you press Save.</p>
+  <div class="bookmark-row">
+    {# Dragged to the bookmarks bar, this link becomes the button. Clicked here, it does nothing (this site's own safety rules stop it). #}
+    <a class="bookmarklet" href="{{ bookmarklet }}" draggable="true" title="Drag me to your bookmarks bar">{{ icon('bookmark') }} Send to Swak</a>
+    <ol class="plain-list steps-list">
+      <li>Show your bookmarks bar (Ctrl+Shift+B in Chrome and Edge).</li>
+      <li>Drag the <strong>Send to Swak</strong> button onto it.</li>
+      <li>Open a job post, and click the bookmark. Select the job's text first if the page has a lot of other things on it.</li>
+    </ol>
+  </div>
+  <details class="fold">
+    <summary class="link-button">On a phone, or can't drag?</summary>
+    <div class="fold-body stack">
+      <p class="muted">Make any bookmark, edit it, and paste this as its address:</p>
+      <textarea id="bookmarklet-code" readonly rows="4" spellcheck="false">{{ bookmarklet }}</textarea>
+      <div><button class="button button-quiet button-small" type="button" data-copy="bookmarklet-code" hidden>{{ icon('copy', 14) }} Copy</button></div>
+    </div>
+  </details>
+</section>

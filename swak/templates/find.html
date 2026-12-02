@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_head, csrf, empty %}
+{% from "_icons.html" import icon %}
+{% block title %}Find Jobs - {{ APP_NAME }}{% endblock %}
+{% block content %}
+  {{ page_head('Find Jobs') }}
+  <form method="get" class="card find-form">
+    <div class="find-row">
+      <label class="field find-query">
+        <span class="field-label">Job</span>
+        <input type="search" name="q" value="{{ query }}" placeholder="Data analyst" maxlength="80" required>
+      </label>
+      {% if has_jooble %}
+      <label class="field find-place">
+        <span class="field-label">Where <span class="hint">Optional</span></span>
+        <input type="text" name="location" value="{{ location }}" placeholder="Manila" maxlength="60">
+      </label>
+      {% endif %}
+      <label class="field find-resume">
+        <span class="field-label">Quick fit with</span>
+        <select name="resume"{% if not resumes %} disabled{% endif %}>
+          {% for r in resumes %}<option value="{{ r.id }}"{% if resume and r.id == resume.id %} selected{% endif %}>{{ r.title }}</option>
+          {% else %}<option>No resume read yet</option>{% endfor %}
+        </select>
+      </label>
+      <button class="button" type="submit">{{ icon('search') }} Search</button>
+    </div>
+    <p class="muted small">Searches {{ 'the practice board (sample jobs), ' if g.user.is_demo else '' }}{{ 'Jooble and ' if has_jooble else '' }}Remotive (remote jobs). LinkedIn and JobStreet have no public search, so use the Send to Swak button there.
+      Results are kept for 12 hours.</p>
+  </form>
+
+  {% for problem in problems %}<p class="form-error" role="alert">{{ problem }}</p>{% endfor %}
+
+  {% if not query %}
+    {% call empty('Search for a Job', 'Type a job title, like "data analyst" or "virtual assistant". Every result gets a free Quick fit against your resume.') %}{% endcall %}
+  {% else %}
+    {% for group in groups %}
+      <section class="find-group">
+        <h2>{{ group.label }} <span class="count">{{ group.results|length }}</span>{% if group.cached %}<small class="muted"> from the last 12 hours</small>{% endif %}</h2>
+        {% if group.results %}
+          <ul class="result-grid">
+            {% for r in group.results %}
+              <li class="card result-card">
+                <h3>{% if r.url %}<a href="{{ r.url }}" target="_blank" rel="noopener noreferrer">{{ r.title }}<span class="visually-hidden"> (opens in a new tab)</span></a>{% else %}{{ r.title }}{% endif %}</h3>
+                <p class="result-meta">{{ r.company or 'Company not given' }}{% if r.location %} · {{ r.location }}{% endif %}{% if r.posted %} · {{ r.posted }}{% endif %}</p>
+                {% if r.fit is none %}
+                  <p class="muted small">Read one of your resumes' skills to see a quick fit.</p>
+                {% elif r.fit.percent is none %}
+                  <p class="muted small">Quick fit: no skills Swak knows were named. Save it and run a match.</p>
+                {% else %}
+                  <p class="quick-fit"><strong>Quick fit {{ r.fit.have|length }} of {{ (r.fit.have + r.fit.missing)|length }}</strong> <span class="muted small">(a guess from skill names)</span></p>
+                  <ul class="extra-list">
+                    {% for name in r.fit.have[:6] %}<li class="extra-chip fit-chip-have">{{ name }}</li>{% endfor %}
+                    {% for name in r.fit.missing[:6] %}<li class="extra-chip fit-chip-missing">{{ name }}</li>{% endfor %}
+                  </ul>
+                {% endif %}
+                {% if r.snippet_only %}<p class="muted small">Only a short snippet: import the full post from its link for a better match.</p>{% endif %}
+                <form method="post" action="{{ url_for('find.save') }}" class="result-actions">
+                  {{ csrf() }}
+                  <input type="hidden" name="provider" value="{{ group.provider }}"><input type="hidden" name="id" value="{{ r.id }}">
+                  <input type="hidden" name="q" value="{{ query }}"><input type="hidden" name="location" value="{{ location }}">
+                  {% if resume %}<input type="hidden" name="resume" value="{{ resume.id }}">{% endif %}
+                  <button class="button button-quiet button-small" type="submit" name="then" value="save">{{ icon('plus', 14) }} Save</button>
+                  {% if resume %}<button class="button button-small" type="submit" name="then" value="match">{{ icon('match', 14) }} Save and match</button>{% endif %}
+                </form>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="muted">No jobs found here. Try fewer or other words.</p>
+        {% endif %}
+      </section>
+    {% endfor %}
+  {% endif %}
+{% endblock %}

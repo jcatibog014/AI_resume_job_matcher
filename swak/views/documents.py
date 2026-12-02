@@ -64,10 +64,17 @@ def make_blueprint(role):
                 except parsing.ParseProblem as problem:
                     errors["text"] = str(problem)
             if not errors:
+                # A job sent with the Send to Swak button (receive.html) says so, and where it came from.
+                from_bookmark = role == "job" and request.form.get("source") == "bookmark" and not (upload and upload.filename)
+                if from_bookmark:
+                    from ..job_links import site_of
+                    source_name = site_of(url) if url else "Send to Swak"
+                else:
+                    source_name = upload.filename if upload and upload.filename else None
                 document = documents.save(
                     s, g.user, role, parsed, title=request.form.get("title"), company=request.form.get("company"),
                     location=request.form.get("location"), url=url or None,
-                    source_name=upload.filename if upload and upload.filename else None)
+                    source_kind="bookmark" if from_bookmark else None, source_name=source_name)
                 s.commit()
                 flash(f"Saved. Swak read the {noun} into {document.line_count} numbered lines.")
                 return redirect(url_for(f"{name}.show", document_id=document.id))

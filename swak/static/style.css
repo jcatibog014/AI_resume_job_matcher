@@ -630,3 +630,35 @@ summary.chip-button::-webkit-details-marker { display: none; }
 .tip-steps { margin: 0; padding-left: 1.25rem; display: grid; gap: .25rem; }
 .tip-links { display: flex; flex-wrap: wrap; gap: .4rem .9rem; }
 .tip-links a { display: inline-flex; align-items: center; gap: .3rem; font-weight: 600; }
+
+/* ---------- Other ways to add a job ---------- */
+.way-card h2 { margin-bottom: .5rem; }
+.way-card .row-form { margin-bottom: .5rem; }
+.way-card .row-form .field { max-width: none; }
+.way-card input { max-width: none; }
+.bookmark-row { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: center; margin-bottom: .75rem; }
+.bookmarklet { display: inline-flex; align-items: center; gap: .45rem; padding: .55rem 1rem; border-radius: 999px; font-weight: 700;
+               text-decoration: none; background: var(--have); color: var(--piece-ink); border: 2px dashed var(--have-edge); cursor: grab; }
+.steps-list { flex: 1 1 20rem; }
+#bookmarklet-code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .8rem; min-height: 5rem; max-width: none; }
+
+/* ---------- Find Jobs ---------- */
+.find-row { display: flex; flex-wrap: wrap; gap: .75rem; align-items: flex-end; margin-bottom: .5rem; }
+.find-row .field { min-width: 0; }
+.find-query { flex: 2 1 16rem; }
+.find-place, .find-resume { flex: 1 1 12rem; }
+.find-row input, .find-row select { max-width: none; }
+.find-form p { margin: 0; }
+.find-group { margin-top: 1.5rem; }
+.find-group h2 { display: flex; align-items: baseline; gap: .5rem; flex-wrap: wrap; }
+.find-group h2 .count { font-family: var(--font); font-size: .75rem; font-weight: 700; padding: 0 .45rem; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+.find-group h2 small { font-family: var(--font); font-size: .8125rem; font-weight: 400; }
+.result-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr)); }
+.result-grid .card + .card { margin-top: 0; }
+.result-card { display: flex; flex-direction: column; gap: .5rem; }
+.result-card h3 { margin: 0; font-size: 1.05rem; }
+.result-card p { margin: 0; }
+.result-meta { color: var(--muted); font-size: .875rem; }
+.result-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: auto; padding-top: .5rem; }
+.fit-chip-missing { background: var(--missing); border-color: var(--missing-edge); border-style: dashed; }
+.fit-chip-have { background: var(--have); border-color: var(--have-edge); }

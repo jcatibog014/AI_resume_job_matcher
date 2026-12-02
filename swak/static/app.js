@@ -242,7 +242,61 @@ function setUpLineLinks() {
   });
 }
 
+// The page the Send to Swak bookmark opens: the job comes in the address after "#" (which never
+// reaches any server). It is kept in this tab (sessionStorage) so it survives logging in, and it
+// fills the form. Nothing is saved until the person presses Save.
+function setUpReceive() {
+  const box = document.querySelector("[data-receive]");
+  if (!box) return;
+  const KEY = "swak-received-job";
+  let data = null;
+  if (location.hash.length > 1) {
+    try {
+      data = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+      sessionStorage.setItem(KEY, JSON.stringify(data));
+    } catch (error) {
+      // A broken address, or storage is blocked: the form still fills for this page.
+    }
+    history.replaceState(null, "", location.pathname); // the job's text doesn't stay in the address bar
+  } else {
+    try {
+      data = JSON.parse(sessionStorage.getItem(KEY) || "null");
+    } catch (error) {
+      data = null;
+    }
+  }
+  const form = box.querySelector("[data-receive-form]");
+  if (!form) return; // not logged in yet: the job waits in this tab
+  if (!data || !data.x) {
+    box.querySelector("[data-receive-empty]").hidden = false;
+    return;
+  }
+  form.hidden = false;
+  // "Data Analyst | GCash | LinkedIn" -> "Data Analyst | GCash"; "(3) Data Analyst" -> "Data Analyst"
+  const title = String(data.t || "")
+    .replace(/\s*[|\-–]\s*(LinkedIn|JobStreet[^|]*|Indeed[^|]*|Kalibrr|Jobs ?DB)\s*$/i, "")
+    .replace(/^\(\d+\)\s*/, "");
+  // What is left is often "Job title | Company".
+  const [jobTitle, company] = title.split(/\s+\|\s+/);
+  form.elements.title.value = (jobTitle || title).slice(0, 160);
+  if (company) form.elements.company.value = company.slice(0, 120);
+  if (/^https?:\/\//.test(data.u || "")) {
+    form.elements.url.value = String(data.u).slice(0, 500);
+    box.querySelector("[data-receive-site]").textContent = new URL(data.u).hostname.replace(/^www\./, "");
+  }
+  form.elements.text.value = String(data.x).slice(0, 20000);
+  const forget = () => {
+    try {
+      sessionStorage.removeItem(KEY);
+    } catch (error) {
+      // Nothing to forget.
+    }
+  };
+  form.addEventListener("submit", forget);
+  box.querySelector("[data-receive-cancel]").addEventListener("click", forget);
+}
+
 // Startup: every part looks for its own elements and does nothing if they aren't on the page.
 const setUps = [setUpToasts, setUpWatchChanges, setUpTheme, setUpMenu, setUpPopovers, setUpConfirm,
-  setUpAutoSubmit, setUpCopy, setUpStatusWatch, setUpLineLinks, setUpPrint];
+  setUpAutoSubmit, setUpCopy, setUpStatusWatch, setUpLineLinks, setUpPrint, setUpReceive];
 document.addEventListener("DOMContentLoaded", () => setUps.forEach((setUp) => setUp()));

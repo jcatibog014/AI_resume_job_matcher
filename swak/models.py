@@ -290,3 +290,12 @@ class MatchItem(Base):
     own_word: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
 
     match: Mapped[Match] = relationship(back_populates="items")
+
+
+class SearchCache(Base):
+    """One job search's results, kept 12 hours so the free job APIs aren't asked again (job_search.py)."""
+    __tablename__ = "search_cache"
+
+    key: Mapped[str] = mapped_column(String(200), primary_key=True)  # provider:query:location
+    results: Mapped[list] = mapped_column(JSON, default=list)
+    fetched_at: Mapped[datetime] = mapped_column(DateTime, index=True)
