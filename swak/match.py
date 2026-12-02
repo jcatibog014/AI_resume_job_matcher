@@ -360,6 +360,8 @@ def _work(s, app, match, client=None):
     apply_alternatives(drafts, alternatives(job_skills, documents.as_lines(job)))
     save_items(s, match, drafts, judge_run)
     rescore(match)
+    from .review import note
+    note(match, "Matched again" if match.history else "Matched")
     flagged = any(item.flag for item in match.items)
     match.status, match.step, match.finished_at = ("needs_review" if flagged else "ready"), None, utcnow()
     s.commit()

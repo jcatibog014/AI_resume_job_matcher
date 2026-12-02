@@ -1,0 +1,14 @@
+{% from "_macros.html" import csrf %}
+{% from "_icons.html" import icon %}
+{% set flagged = match.items|selectattr('flag')|list|length %}
+<section class="card review-bar" aria-label="Proof and review">
+  <p><strong>{{ checked }} of {{ match.items|rejectattr('fit', 'equalto', 'covered')|list|length }}</strong> fits checked.
+    Mark each one <em>Right</em>, or change it if it is wrong; the score follows at once.
+    {% if flagged %}<span class="flag-words">{{ icon('flag', 14) }} {{ plural(flagged, 'fit') }} still {{ 'has' if flagged == 1 else 'have' }} a doubt.</span>{% endif %}</p>
+  {% if changed_since %}
+    <div class="notice-line row-between">
+      <span>{{ icon('info') }} The resume's or the job's skills changed after this match. Match again to use them.</span>
+      <form method="post" action="{{ url_for('matches.again', match_id=match.id) }}">{{ csrf() }}<button class="button button-small" type="submit">Match again</button></form>
+    </div>
+  {% endif %}
+</section>

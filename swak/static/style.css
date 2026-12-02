@@ -530,7 +530,17 @@ table.table { width: 100%; border-collapse: collapse; }
 .count-have { background: var(--have); border-color: var(--have-edge); color: var(--piece-ink); }
 .count-related { background: var(--related); border-color: var(--related-edge); color: var(--piece-ink); }
 .count-missing { background: var(--missing); border-color: var(--missing-edge); border-style: dashed; color: var(--piece-ink); }
-.fit-columns { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); }
+.fit-columns { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
+/* Two columns: You Have on the left, Related and Missing stacked on the right, so no empty space is left beside a long list.
+   Three side by side only on very wide screens. */
+@media (min-width: 40rem) {
+  .fit-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr; }
+  .fit-have { grid-row: span 2; }
+}
+@media (min-width: 100rem) {
+  .fit-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto; }
+  .fit-have { grid-row: auto; }
+}
 .fit-column h3 { display: flex; align-items: center; gap: .5rem; margin: 0; font-size: 1.05rem; }
 .fit-column h3 .count, .piece-group-label .count { font-size: .75rem; font-weight: 700; padding: 0 .45rem; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
 .pieces-column { grid-template-columns: minmax(0, 1fr); }
@@ -575,3 +585,28 @@ table.table { width: 100%; border-collapse: collapse; }
 .new-match { max-width: none; }
 .proof-doc .doc-section-label { margin-top: .9rem; }
 .proof-doc .doc-section-label:first-of-type { margin-top: 0; }
+
+/* ---------- Proof & Review ---------- */
+.piece-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .4rem; flex-basis: 100%; padding-top: .35rem;
+                 border-top: 1px dashed var(--piece-edge); }
+.piece-actions form { margin: 0; display: inline-flex; }
+.chip-button { display: inline-flex; align-items: center; gap: .25rem; min-height: 1.75rem; padding: 0 .55rem; border-radius: 999px;
+               font: inherit; font-size: .8125rem; font-weight: 700; cursor: pointer; text-decoration: none; list-style: none;
+               background: var(--surface); color: var(--piece-ink); border: 1px solid var(--piece-edge, var(--control-border)); }
+.chip-button:hover { border-color: var(--accent); color: var(--link); }
+summary.chip-button::-webkit-details-marker { display: none; }
+.checked-tag { display: inline-flex; align-items: center; gap: .25rem; font-size: .8125rem; font-weight: 700; color: var(--piece-ink); }
+.link-button.small { font-size: .8125rem; }
+.fit-menu { position: relative; }
+.fit-menu-body { position: absolute; z-index: 20; top: calc(100% + .35rem); left: 0; display: grid; gap: .4rem; min-width: 13rem;
+                 padding: .75rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--rule); box-shadow: var(--lift); }
+.fit-menu-title { margin: 0; font-size: .875rem; font-weight: 600; color: var(--ink); }
+.review-bar p { margin: 0; }
+.review-bar .notice-line { margin-top: .75rem; color: var(--ink); background: var(--accent-soft); font-weight: 400; }
+.review-bar .notice-line span { display: inline-flex; gap: .4rem; align-items: center; }
+.flag-words { display: inline-flex; align-items: center; gap: .3rem; color: var(--warn); font-weight: 600; }
+.history-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+.history-list li { display: flex; gap: .75rem; align-items: baseline; }
+.history-score { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 2rem; text-align: right; }
+.proof-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.proof-list li { display: grid; grid-template-columns: 4rem 1fr; gap: .5rem; }

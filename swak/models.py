@@ -242,6 +242,8 @@ class Match(Base):
     # The score (0-100) and how it was worked out, by CODE (match.score): {"rows": [...], "earned": ..., ...}
     score: Mapped[int | None] = mapped_column(Integer)
     breakdown: Mapped[dict] = mapped_column(JSON, default=dict, server_default="{}")
+    # How the score changed: [{"at": "2026-12-01T09:00:00", "score": 70, "what": "Matched"}, ...] (review.py)
+    history: Mapped[list] = mapped_column(JSON, default=list, server_default="[]")
     # The demo's sample matches: judged for the demo, not by Claude.
     sample: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
@@ -277,7 +279,9 @@ class MatchItem(Base):
     resume_evidence: Mapped[list] = mapped_column(JSON, default=list)
     reason: Mapped[str | None] = mapped_column(Text)
     flag: Mapped[str | None] = mapped_column(Text)
-    # Proof & Review: unreviewed, accepted or rejected (stage 5).
+    # Proof & Review: unreviewed or accepted ("this is right"). A wrong fit is changed instead (decided_by person).
     review: Mapped[str] = mapped_column(String(12), default="unreviewed", server_default="unreviewed")
+    # "I have this": the person says they have a skill their resume doesn't show yet.
+    own_word: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
 
     match: Mapped[Match] = relationship(back_populates="items")
