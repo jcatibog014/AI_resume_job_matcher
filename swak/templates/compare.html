@@ -57,9 +57,9 @@
               <tr>
                 <td>{{ row.skill }}</td>
                 {% for side in (row.a, row.b) %}
-                  <td>{% if side == 'must' %}<span class="ask ask-must" title="Must-have">Must</span>{% elif side == 'nice' %}<span class="ask ask-nice" title="Nice to have">Nice</span>{% else %}<span class="muted">-</span>{% endif %}</td>
+                  <td data-label="Job {{ 'AB'[loop.index0] }}">{% if side == 'must' %}<span class="ask ask-must" title="Must-have">Must</span>{% elif side == 'nice' %}<span class="ask ask-nice" title="Nice to have">Nice</span>{% else %}<span class="muted">-</span>{% endif %}</td>
                 {% endfor %}
-                <td><span class="you you-{{ row.you }}">{{ {'have': 'Have', 'related': 'Related', 'missing': 'Missing'}[row.you] }}</span></td>
+                <td data-label="You"><span class="you you-{{ row.you }}">{{ {'have': 'Have', 'related': 'Related', 'missing': 'Missing'}[row.you] }}</span></td>
               </tr>
             {% endfor %}
           </tbody>

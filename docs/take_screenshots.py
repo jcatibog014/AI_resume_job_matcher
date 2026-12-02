@@ -138,6 +138,13 @@ def main():
         start_demo(page)
         open_match(page, "Data Analyst")
         shot(page, "phone-match")
+        summary = page.locator(".fit-menu summary").first
+        summary.scroll_into_view_if_needed()
+        summary.click()
+        time.sleep(0.4)
+        shot(page, "phone-change")
+        go(page, "/jobs")
+        shot(page, "phone-jobs")
         page.close()
         browser.close()
 

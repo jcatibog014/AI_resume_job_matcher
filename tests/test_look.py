@@ -138,3 +138,29 @@ def test_a_skills_actions_are_behind_a_menu(app, demo):
         resume = db.session().scalar(select(Document.id).where(Document.user_id == user_id, Document.role == "resume"))
     page = text(client.get(f"/resumes/{resume}"))
     assert 'class="piece-menu"' in page and 'aria-label="Actions for ' in page
+
+
+def test_phone_pages_have_their_hooks(app, demo):
+    """The phone layout turns tables into cards with labels, and the match page gets jump links."""
+    from sqlalchemy import select
+    from swak import db
+    from swak.models import Match
+    client, user_id = demo
+    with app.app_context():
+        match_id = db.session().scalar(select(Match.id).where(Match.user_id == user_id, Match.score.is_not(None)))
+    page = text(client.get(f"/matches/{match_id}"))
+    assert 'class="jump-links"' in page and 'href="#why"' in page and 'href="#fit-missing"' in page
+    assert 'id="fit-have"' in page and 'id="fit-missing"' in page
+    compare = text(client.get("/jobs/compare"))
+    assert 'data-label="Job A"' in compare and 'data-label="You"' in compare
+    runs = text(client.get("/lab"))
+    assert "runs-table" in runs and 'data-label="When"' in runs
+    jobs = text(client.get("/jobs"))
+    assert 'class="hide-small col-place"' in jobs
+
+
+def test_phone_menus_open_as_a_sheet():
+    css = (Path(__file__).parent.parent / "swak" / "static" / "style.css").read_text(encoding="utf-8")
+    phone = css[css.index("/* ---------- Phone view"):]
+    assert ".fit-menu-body, .piece-menu-body { position: fixed;" in phone
+    assert ".piece-actions .fit-menu-body { display: grid; }" in phone

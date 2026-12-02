@@ -15,8 +15,8 @@
           {% for m in items %}
             <tr>
               <td class="col-job"><a href="{{ url_for('matches.show', match_id=m.id) }}">{{ m.job.title }}</a>{% if m.job.company %}<small>{{ m.job.company }}</small>{% endif %}</td>
-              <td>{{ m.resume.title }}</td>
-              <td>{{ score_tag(m, verdict) }}{% if m.sample %} <span class="pill pill-sample">Sample</span>{% endif %}</td>
+              <td class="col-resume">{{ m.resume.title }}</td>
+              <td class="col-fit">{{ score_tag(m, verdict) }}{% if m.sample %} <span class="pill pill-sample">Sample</span>{% endif %}</td>
               <td class="hide-small">{% if m.score is not none %}{{ gauge(m.score, small=True) }}{% endif %}</td>
               <td class="hide-small">{{ m.created_at|short_day }}</td>
             </tr>

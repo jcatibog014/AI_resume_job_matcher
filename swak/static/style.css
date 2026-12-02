@@ -913,3 +913,118 @@ input[type="file"]::file-selector-button { font: inherit; font-weight: 700; marg
 input[type="file"]::file-selector-button:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
 .drop-box { border-color: var(--accent); background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface)); }
 .drop-box > svg { color: var(--link); }
+
+
+/* ---------- Phone view (PR #5) ---------- */
+/* The Change menu's form is a grid, even inside a piece's action row (whose forms are inline-flex). */
+.piece-actions .fit-menu-body { display: grid; }
+a.count-pill { text-decoration: none; }
+a.count-pill:hover { border-color: var(--accent); }
+
+/* On the match page, a short list that jumps down the long single-column page. Wide screens see everything at once. */
+.jump-links { display: flex; flex-wrap: wrap; gap: .4rem; }
+.jump-links a { display: inline-flex; align-items: center; min-height: 2.5rem; padding: 0 .9rem; border-radius: 999px; font-weight: 600;
+                font-size: .875rem; text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid var(--control-border); }
+.jump-links a:hover { border-color: var(--accent); color: var(--link); }
+@media (min-width: 72rem) { .jump-links { display: none; } }
+
+@media (max-width: 55.99rem) {
+  /* The top bar stays in view, so the menu is one tap away on long pages. */
+  .sidebar { position: sticky; top: 0; z-index: 40; }
+  .sidebar-menu.is-open { max-height: calc(100dvh - 4.5rem); overflow-y: auto; }
+  [id] { scroll-margin-top: 5.5rem; }
+}
+
+@media (max-width: 39.99rem) {
+  /* Titles get their own row and never break inside a word; the buttons share the row under them. */
+  .page-head { flex-wrap: wrap; }
+  .page-head h1 { flex-basis: 100%; overflow-wrap: break-word; }
+  .head-actions { margin-left: 0; width: 100%; justify-content: flex-start; }
+  .head-actions > .button, .head-actions > form { flex: 1 1 0; }
+  .head-actions > form > .button { width: 100%; }
+
+  .card:not(.table-card) { padding: 1rem; }
+  .piece-name { flex-basis: 4rem; }
+
+  /* Big enough to tap with a thumb. */
+  .button-small { min-height: 2.5rem; }
+  .tabs a { min-height: 2.5rem; }
+  .line-chip { min-height: 2rem; padding: 0 .6rem; font-size: .8125rem; }
+  .line-chip:hover { padding: 0 calc(.6rem - 1px); }
+  .chip-button { min-height: 2.25rem; padding: 0 .75rem; }
+  .menu-dots { width: 2.5rem; height: 2.5rem; }
+  .link-button.small { padding: .5rem 0; }
+  summary.link-button, .bullet-source > summary, details > summary:has(> h2) { padding: .5rem 0; }
+  .link-button.danger { padding: .5rem 0; }
+
+  /* Pop-up menus open as a sheet at the bottom of the screen; a tap on the dimmed page closes them. */
+  .fit-menu-body, .piece-menu-body { position: fixed; z-index: 61; left: .75rem; right: .75rem; bottom: .75rem; top: auto;
+                                     min-width: 0; padding: 1rem; border-radius: 14px; box-shadow: 0 -6px 30px rgb(0 0 0 / .25); }
+  .fit-menu[open] > summary::before, .piece-menu[open] > summary::before {
+    content: ""; position: fixed; inset: 0; z-index: 60; background: rgb(10 12 25 / .45); cursor: default; }
+  .fit-menu-body .button, .menu-item { min-height: 2.75rem; font-size: .9375rem; }
+  .fit-menu-title { font-size: .9375rem; }
+
+  /* Jobs: each row is a small card. Job and company on top, the fit and place under it, the button on the right. */
+  .table.job-table, .table.job-table tbody, .table.match-table, .table.match-table tbody { display: block; }
+  .table.job-table thead, .table.match-table thead, .stack-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .table.job-table tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "job job action" "fit place action";
+                        gap: .4rem .75rem; align-items: center; padding: .85rem 1rem; border-bottom: 1px solid var(--rule); }
+  .table-card .table.job-table td { padding: 0; border: 0; }
+  .table.job-table .col-job { grid-area: job; }
+  .table.job-table .col-fit, .table.job-table .col-action { width: auto; }
+  .table.job-table .col-fit { grid-area: fit; }
+  .table.job-table .col-place { display: block; grid-area: place; min-width: 0; color: var(--muted); font-size: .875rem; }
+  .table.job-table .col-action { grid-area: action; }
+  .table.job-table tr:last-child { border-bottom: 0; }
+
+  /* Match History: job and company, the resume it was matched with, then the fit. */
+  .table.match-table tr { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "job" "resume" "fit";
+                          gap: .4rem .75rem; align-items: center; padding: .85rem 1rem; border-bottom: 1px solid var(--rule); }
+  .table-card .table.match-table td { padding: 0; border: 0; }
+  .table.match-table .col-job { grid-area: job; }
+  .table.match-table .col-fit { grid-area: fit; display: flex; flex-wrap: wrap; gap: .3rem; width: auto; }
+  .table.match-table .col-resume { grid-area: resume; min-width: 0; color: var(--muted); font-size: .875rem; }
+  .table.match-table tr:last-child { border-bottom: 0; }
+
+  /* Other tables: each row stacks, one "label   value" line per cell. */
+  .stack-table, .stack-table tbody { display: block; }
+  .stack-table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .15rem 1.25rem; padding: .65rem 0; border-bottom: 1px solid var(--rule); }
+  .stack-table td:first-child { grid-column: 1 / -1; }
+  .stack-table td.hide-small { display: none; }
+  .stack-table tr:last-child { border-bottom: 0; }
+  .stack-table td, .table.stack-table td.num { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+                                              padding: .15rem 0; border: 0; text-align: right; white-space: normal; }
+  .stack-table td::before { content: attr(data-label); flex: none; text-align: left; font-size: .8125rem; font-weight: 600; color: var(--muted); }
+  .stack-table td:first-child { font-weight: 700; }
+  .table.stack-table tbody tr:nth-child(even) { background: none; }
+  .card.table-wrap:has(.stack-table) { overflow-x: visible; }
+  .table.stack-table td.hide-small { display: none; }
+  /* The first cell (what the row is) reads top to bottom, label above. */
+  .table.stack-table td:first-child { display: grid; gap: .15rem; justify-items: start; text-align: left; }
+
+  /* Quality Lab runs: the run and its result on top, then short "label value" bits that wrap. */
+  .table.runs-table tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .9rem; }
+  .table.runs-table td, .table.runs-table td.num { display: inline-flex; gap: .3rem; padding: 0; font-size: .875rem; order: 2; }
+  .table.runs-table td:first-child { flex: 1 1 70%; order: 0; font-size: 1rem; }
+  .table.runs-table td:last-child { order: 1; }
+  .table.runs-table td:first-child::before, .table.runs-table td:last-child::before { content: none; }
+  .table.runs-table td.hide-small { display: none; }
+
+  /* Compare: each skill is a small card with its name on top and Job A, Job B and You side by side. */
+  .table.compare-table, .table.compare-table tbody { display: block; }
+  .table.compare-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .table.compare-table tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .3rem .5rem; padding: .7rem 1rem;
+                            border-bottom: 1px solid var(--rule); }
+  .table.compare-table tr:last-child { border-bottom: 0; }
+  .table-card .table.compare-table td { display: grid; gap: .2rem; justify-items: start; padding: 0; border: 0; background: none; }
+  .table-card .table.compare-table td:first-child { grid-column: 1 / -1; font-weight: 700; }
+  .table.compare-table td[data-label]::before { content: attr(data-label); font-size: .75rem; font-weight: 600; color: var(--muted);
+                                                text-transform: uppercase; letter-spacing: .04em; }
+
+
+  /* Resume Builder: a job's box keeps its title inside, and gives the fields more room. */
+  .slot { border: 0; border-top: 1px dashed var(--rule); border-radius: 0; padding: .75rem 0 0; margin-inline: 0; }
+  .slot > legend { float: left; width: 100%; padding: 0; margin-bottom: .5rem; }
+  .slot > legend + * { clear: both; }
+}

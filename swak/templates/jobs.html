@@ -34,7 +34,7 @@
                 </td>
               {% endif %}
               <td class="col-job"><a href="{{ url_for('jobs.show', document_id=job.id) }}">{{ job.title }}</a>{% if job.company %}<small>{{ job.company }}</small>{% endif %}</td>
-              <td class="hide-small">{{ job.location or '-' }}</td>
+              <td class="hide-small col-place">{{ job.location or '-' }}</td>
               <td class="hide-small">{{ source_words(job) }}</td>
               <td class="hide-small">{{ job.created_at|short_day }}</td>
               {% if ranked %}
