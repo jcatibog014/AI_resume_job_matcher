@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_head, csrf, select %}
+{% from "_icons.html" import icon %}
+{% block title %}Improve a Resume - {{ APP_NAME }}{% endblock %}
+{% block content %}
+  {{ page_head('Improve a Resume', back=url_for('builder.index'), back_label='Resume Builder') }}
+  {% if not resumes %}
+    <div class="card">
+      <h2>First, Add a Resume</h2>
+      <p class="muted">Add the resume you want to improve, or create one from scratch.</p>
+      <div class="form-actions start">
+        <a class="button" href="{{ url_for('resumes.new') }}">{{ icon('upload') }} Add a resume</a>
+        <a class="button button-quiet" href="{{ url_for('builder.create') }}">{{ icon('plus') }} Create from scratch</a>
+      </div>
+    </div>
+  {% else %}
+    <form method="post" class="card stack builder-form">
+      {{ csrf() }}
+      {% if errors.form %}<p class="form-error" role="alert">{{ errors.form }}</p>{% endif %}
+      {{ select('resume', 'The resume to improve', [('', 'Choose a resume')] + zip(resumes|map(attribute='id'), resumes|map(attribute='title'))|list, form.get('resume'), errors.resume, attrs='required') }}
+      {% include "_builder_target.html" %}
+      <p class="muted">Claude writes a new version aimed at the position, using only facts from your resume. Every bullet shows the line it came from, and code checks that nothing new was made up. Skills the job wants that your resume doesn't show become questions for you.
+        {% if practice %}Practice mode keeps your own lines and reorders them, for free.{% else %}About 5 to 10 cents with {{ model_label }}.{% if turns_left is not none %} Claude turns left today: {{ turns_left }}.{% endif %}{% endif %}</p>
+      <div class="form-actions">
+        <a class="button button-quiet" href="{{ url_for('builder.index') }}">Cancel</a>
+        <button class="button" type="submit">{{ icon('sparkle') }} Write the improved resume</button>
+      </div>
+    </form>
+  {% endif %}
+{% endblock %}

@@ -284,13 +284,14 @@ def expire_stale(s, match, moment):
     return False
 
 
-def start(s, app, user, resume, job, moment):
-    """Check the limits and make (or reset) the queued Match. The caller commits, then launches work."""
+def start(s, app, user, resume, job, moment, count=True):
+    """Check the limits and make (or reset) the queued Match. The caller commits, then launches work.
+    count=False: a second match started by the same click (the Resume Builder's "before" score) uses no turn."""
     match = find(s, user, resume.id, job.id)
     if match is not None and is_busy(match, moment):
         raise runs.CantStart("This match is running already.")
     try:
-        budget.check(s, app, user, moment, rough_estimate(s, resume, job))
+        budget.check(s, app, user, moment, rough_estimate(s, resume, job), count=count)
     except budget.OverBudget as error:
         raise runs.CantStart(str(error)) from error
     if match is None:

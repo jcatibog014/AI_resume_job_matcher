@@ -254,7 +254,7 @@ summary.button::-webkit-details-marker { display: none; }
 .field-note { font-size: .875rem; color: var(--muted); }
 .field-error, .form-error { color: var(--danger); font-weight: 600; margin: 0; }
 .form-error { background: var(--danger-soft); padding: .6rem .8rem; border-radius: var(--radius); margin-bottom: 1rem; }
-input[type="text"], input[type="email"], input[type="password"], input[type="date"], input[type="search"], input[type="number"], input[type="url"],
+input[type="text"], input[type="email"], input[type="password"], input[type="date"], input[type="search"], input[type="number"], input[type="url"], input[type="month"],
 select, textarea {
   font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--control-border);
   border-radius: var(--radius); min-height: var(--control-height); padding: .45rem .7rem; width: 100%; max-width: 40rem;
@@ -745,3 +745,84 @@ meter { width: 4rem; height: .6rem; vertical-align: middle; }
 .ok-text { color: var(--ok); font-weight: 700; }
 .warn-text { color: var(--warn); font-weight: 700; }
 .nowrap { white-space: nowrap; }
+
+/* ---------- Resume Builder ---------- */
+.step-buttons { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: auto; }
+.step .step-buttons .button { margin-top: 0; }
+.builder-start { margin-bottom: 1.25rem; }
+.builder-start .step { border-top-width: 6px; }
+.draft-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.draft-list a { display: grid; grid-template-columns: 1fr auto; gap: .15rem 1rem; align-items: center; padding: .75rem 1rem;
+                border: 1px solid var(--rule); border-radius: var(--radius); color: var(--ink); text-decoration: none; background: var(--surface); }
+.draft-list a:hover { border-color: var(--accent); box-shadow: var(--shadow); }
+.draft-title { font-weight: 700; }
+.draft-meta { grid-column: 1; color: var(--muted); font-size: .875rem; }
+.draft-state { grid-column: 2; grid-row: 1 / span 2; display: inline-flex; align-items: center; gap: .4rem; }
+.score-from { display: inline-flex; align-items: center; gap: .2rem; color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+.builder-form .card + .card { margin-top: 1rem; }
+.target-box, .slot { border: 1px solid var(--rule); border-radius: var(--radius); padding: .9rem 1rem 1rem; margin: 0; min-width: 0; }
+.target-box legend, .slot legend { font-weight: 700; padding: 0 .35rem; }
+.target-box.has-error { border-color: var(--danger); }
+.slot { display: grid; gap: .9rem; }
+.slot textarea, .slot input { max-width: none; }
+.three-fields { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); }
+.three-fields > * { min-width: 0; }
+.three-fields input { max-width: none; }
+.end-field { display: grid; gap: .4rem; align-content: start; }
+.check { display: inline-flex; align-items: center; gap: .45rem; font-weight: 600; cursor: pointer; }
+.check input { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+.sticky-actions { position: sticky; bottom: .75rem; z-index: 5; margin-top: 1rem; box-shadow: var(--lift); }
+.sticky-actions .muted { margin-right: auto; }
+.questions-card .question { display: grid; gap: .4rem; padding: .75rem .9rem; border-radius: var(--radius); background: var(--surface-2);
+                            border-left: 4px dashed var(--missing-edge); }
+.questions-card .q-answered { border-left: 4px solid var(--have-edge); }
+.questions-card .q-no { border-left-color: var(--control-border); opacity: .85; }
+.questions-card textarea { max-width: none; min-height: 3.5rem; }
+.resume-edit textarea, .resume-edit input[type="text"] { max-width: none; }
+.resume-edit textarea, .builder-form textarea { min-height: 4.5rem; }
+.edit-section { margin: .5rem 0 0; font-size: 1rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.role-edit { gap: .6rem; }
+.role-edit legend .hint { font-weight: 400; }
+.bullet-edit { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
+.bullet-edit li { display: grid; gap: .25rem; }
+.bullet-edit li.is-flagged .bullet-text { border: 2px dashed var(--warn); }
+.bullet-source { font-size: .8125rem; color: var(--muted); }
+.bullet-source summary { cursor: pointer; width: max-content; max-width: 100%; }
+.bullet-source p { margin: .3rem 0 0; padding: .35rem .6rem; border-radius: 6px; background: var(--surface-2); color: var(--ink); }
+.bullet-source.mine { display: inline-flex; align-items: center; gap: .3rem; font-weight: 600; color: var(--link); }
+.before-after { display: flex; align-items: center; justify-content: center; gap: 1.25rem; margin-bottom: .75rem; }
+.before-after > div { display: grid; justify-items: center; gap: .1rem; }
+.before-after .label { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.big-score { font-size: 2.4rem; font-weight: 700; line-height: 1.1; text-decoration: none; font-variant-numeric: tabular-nums; }
+.ba-arrow { color: var(--muted); }
+.score-compare .gauge { display: flex; justify-content: center; margin-bottom: .75rem; }
+.score-compare form, .score-compare .button-block { margin-top: .75rem; }
+.download-row { display: flex; gap: .6rem; margin-bottom: .75rem; }
+.download-row .button { flex: 1; }
+
+/* ---------- The print page (PDF) ---------- */
+.print-page { background: #e9e6df; background-image: none; }
+.print-bar { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: center; justify-content: space-between;
+             max-width: 52rem; margin: 1rem auto; padding: 0 1rem; }
+.resume-paper { max-width: 52rem; margin: 0 auto 3rem; padding: 2.75rem 3rem; background: #fff; color: #1d1b26;
+                box-shadow: 0 2px 12px rgba(0, 0, 0, .15); font-size: 10.5pt; line-height: 1.45; }
+.resume-paper h1 { font-family: var(--font); font-size: 22pt; margin: 0; color: #1d1b26; letter-spacing: 0; }
+.resume-paper h2 { font-family: var(--font); font-size: 11pt; text-transform: uppercase; letter-spacing: .08em; color: #3b3366;
+                   border-bottom: 1.5px solid #c9c4dd; padding-bottom: .2rem; margin: 1.1rem 0 .5rem; }
+.paper-contact { color: #4a4658; margin: .2rem 0 0; }
+.paper-headline { font-weight: 700; margin: .4rem 0 0; color: #3b3366; }
+.resume-paper p { margin: 0 0 .3rem; }
+.resume-paper ul { margin: .2rem 0 .6rem; padding-left: 1.2rem; }
+.paper-role-head { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.paper-dates { color: #4a4658; }
+@media (max-width: 40rem) { .resume-paper { padding: 1.5rem 1.25rem; } }
+@media print {
+  .print-page { background: #fff; }
+  .print-bar { display: none !important; }
+  .resume-paper { box-shadow: none; margin: 0; padding: 0; max-width: none; }
+}
+.builder-form textarea, .builder-form input[type="text"], .builder-form input[type="month"] { max-width: none; }
+.resume-edit textarea.bullet-text { min-height: 2.5rem; resize: vertical; line-height: 1.4; }
+/* On narrow screens the score before and after (the payoff) comes first, above the questions and the resume. */
+@media (max-width: 71.99rem) { .draft-layout .match-side { order: -1; } }
+@media (max-width: 40rem) { .resume-edit textarea.bullet-text { min-height: 4rem; } }

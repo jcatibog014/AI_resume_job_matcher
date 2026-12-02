@@ -1,0 +1,14 @@
+{# The position the resume aims at: a saved job (best: Swak knows its skills) or a typed job title. #}
+<fieldset class="target-box{% if errors.target %} has-error{% endif %}">
+  <legend class="field-label">The position you want</legend>
+  <div class="two-fields">
+    <label class="field"><span class="field-label">A saved job <span class="hint">Best: Swak knows its skills</span></span>
+      <select name="job">
+        <option value="">No saved job</option>
+        {% for j in jobs %}<option value="{{ j.id }}"{% if form.get('job')|string == j.id|string %} selected{% endif %}>{{ j.title }}{% if j.company %} at {{ j.company }}{% endif %}</option>{% endfor %}
+      </select></label>
+    <label class="field"><span class="field-label">Or type a job title <span class="hint">Like "Data Analyst"</span></span>
+      <input type="text" name="target_title" value="{{ form.get('target_title', '') }}" maxlength="160"></label>
+  </div>
+  {% if errors.target %}<p class="field-error">{{ errors.target }}</p>{% endif %}
+</fieldset>

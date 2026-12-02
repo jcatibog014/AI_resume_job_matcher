@@ -4,6 +4,7 @@
 {% block title %}Resumes - {{ APP_NAME }}{% endblock %}
 {% block content %}
   {% call page_head('Resumes') %}
+    {% if has_page('builder.index') %}<a class="button button-quiet" href="{{ url_for('builder.index') }}">{{ icon('sparkle') }} Resume Builder</a>{% endif %}
     <a class="button" href="{{ url_for('resumes.new') }}">{{ icon('plus') }} Add a resume</a>
   {% endcall %}
   {% if items %}

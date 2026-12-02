@@ -10,7 +10,10 @@
       <span class="step-number" aria-hidden="true">1</span>
       <h2>Add Your Resume</h2>
       <p>Upload a PDF or Word file, or paste the text. Swak reads it into numbered lines and hides your contact details.</p>
-      {% if has_page('resumes.new') %}<a class="button button-quiet" href="{{ url_for('resumes.new') }}">{{ icon('upload') }} Add a resume</a>{% endif %}
+      <div class="step-buttons">
+        {% if has_page('resumes.new') %}<a class="button button-quiet" href="{{ url_for('resumes.new') }}">{{ icon('upload') }} Add a resume</a>{% endif %}
+        {% if has_page('builder.index') %}<a class="button button-quiet" href="{{ url_for('builder.index') }}">{{ icon('sparkle') }} Build one</a>{% endif %}
+      </div>
     </li>
     <li class="step step-job">
       <span class="step-number" aria-hidden="true">2</span>

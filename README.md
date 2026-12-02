@@ -64,6 +64,25 @@ For each missing skill, Swak gives a tip: how to **show** it (a better way to wr
 
 ![Close the gaps](docs/screenshots/gaps.png)
 
+### Resume Builder
+
+Swak can also **write your resume** for the job you want:
+
+- **Improve for a job:** pick one of your resumes and a saved job (or just type a job title, like "Data Analyst"). Claude writes a new version for that job. Your original stays as it is.
+- **Create from scratch:** no resume yet? Answer a short form about your jobs, schooling and skills, and Claude writes your first resume.
+
+Claude may only use **your own facts**. Every bullet shows the line it came from, and Swak's code checks that no new number, skill, job title, company, school or year was added. Does the job ask for a skill your resume doesn't show? Swak **asks you**: "Do you have Tableau? Tell where you used it." Your answer becomes a fact, and Claude writes the resume again with it.
+
+![The Resume Builder](docs/screenshots/builder.png)
+
+Change anything you like. Then **save it as a new resume**: Swak matches your old and your new resume with the job, and shows the score **before and after**. Download it as a **Word** file, or print it as a **PDF**. Your name and contact details are only used for the download. Claude never sees them.
+
+![A resume draft, with the score before and after](docs/screenshots/draft.png)
+
+![The resume, ready to print](docs/screenshots/draft-print.png)
+
+![Create a resume from scratch](docs/screenshots/builder-create.png)
+
 ### One Resume, Many Jobs
 
 Choose a resume, and Swak ranks all your saved jobs. A real score shows for jobs you matched. A quick guess (with ~) shows for the others.
@@ -135,17 +154,17 @@ It works on phones too, and it has a dark mode (in Settings):
 |---|---|---|
 | Language | Python 3.13 | The whole app |
 | Web framework | Flask | The pages and the API |
-| AI | Claude Opus 5.5 (Anthropic API, `anthropic` SDK) | Reads documents, judges skills, writes tips |
+| AI | Claude Opus 5.5 (Anthropic API, `anthropic` SDK) | Reads documents, judges skills, writes tips and resumes |
 | Answer shapes | Pydantic | Checks Claude's answers |
 | PDF files | pypdf | Reads text from PDF resumes |
-| Word files | python-docx | Reads .docx resumes |
+| Word files | python-docx | Reads .docx resumes, writes the Resume Builder's download |
 | Job pages | Requests, Beautiful Soup | Imports a job from its link |
 | Database | SQLite (on your PC), PostgreSQL on Neon (live) | Keeps accounts, documents and matches |
 | Database code | SQLAlchemy, Alembic | Tables and their changes |
 | Pages | HTML, CSS, a little JavaScript | Every page also works without JavaScript |
 | Fonts | Fredoka, Nunito | Round and friendly |
 | Hosting | Render | Runs the website |
-| Checks | The tests (174 of them), pytest | They never call Claude or the internet |
+| Checks | The tests (191 of them), pytest | They never call Claude or the internet |
 
 ## Run It on Your PC
 

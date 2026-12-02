@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_head, csrf, field, textarea %}
+{% from "_icons.html" import icon %}
+{% block title %}Create a Resume - {{ APP_NAME }}{% endblock %}
+{% block content %}
+  {{ page_head('Create a Resume', back=url_for('builder.index'), back_label='Resume Builder') }}
+  <form method="post" class="builder-form create-form">
+    {{ csrf() }}
+    {% if errors.form %}<p class="form-error" role="alert">{{ errors.form }}</p>{% endif %}
+    <section class="card stack">
+      <h2>The Job You Want</h2>
+      {% include "_builder_target.html" %}
+      {{ textarea('about', 'About you', form.get('about'), hint='A few lines: the work you do or want, and what you are good at', attrs='rows="3" maxlength="600"') }}
+      <p class="privacy-note">{{ icon('eye-off') }} <span>Don't write your name, email or phone here: you add them later, only for the download. Claude never sees them.</span></p>
+    </section>
+
+    <section class="card stack">
+      <h2>Your Jobs</h2>
+      <p class="muted">Newest first. Internships, part-time and freelance work count too. Leave a box empty if you don't need it.</p>
+      {% for k in range(1, slots.WORK_SLOTS + 1) %}
+        <fieldset class="slot{% if errors.get('work-' ~ k) %} has-error{% endif %}">
+          <legend>Job {{ k }}</legend>
+          <div class="two-fields">
+            {{ field('work-' ~ k ~ '-title', 'Job title', form.get('work-' ~ k ~ '-title'), attrs='maxlength="100"') }}
+            {{ field('work-' ~ k ~ '-organization', 'Company or organization', form.get('work-' ~ k ~ '-organization'), attrs='maxlength="100"') }}
+            {{ field('work-' ~ k ~ '-start', 'Started', form.get('work-' ~ k ~ '-start'), type='month') }}
+            <div class="end-field">
+              {{ field('work-' ~ k ~ '-end', 'Ended', form.get('work-' ~ k ~ '-end'), type='month') }}
+              <label class="check"><input type="checkbox" name="work-{{ k }}-current" value="1"{% if form.get('work-' ~ k ~ '-current') %} checked{% endif %}> I still work here</label>
+            </div>
+          </div>
+          {{ textarea('work-' ~ k ~ '-duties', 'What you did', form.get('work-' ~ k ~ '-duties'), hint='One thing per line. Add numbers if you know them: "Served 80 customers a day"', attrs='rows="4" maxlength="1500"') }}
+          {% if errors.get('work-' ~ k) %}<p class="field-error">{{ errors.get('work-' ~ k) }}</p>{% endif %}
+        </fieldset>
+      {% endfor %}
+    </section>
+
+    <section class="card stack">
+      <h2>Schooling</h2>
+      {% for k in range(1, slots.SCHOOL_SLOTS + 1) %}
+        <fieldset class="slot">
+          <legend>School {{ k }}</legend>
+          <div class="three-fields">
+            {{ field('school-' ~ k ~ '-degree', 'Degree or course', form.get('school-' ~ k ~ '-degree'), attrs='maxlength="120" placeholder="BS Accountancy"') }}
+            {{ field('school-' ~ k ~ '-school', 'School', form.get('school-' ~ k ~ '-school'), attrs='maxlength="120"') }}
+            {{ field('school-' ~ k ~ '-year', 'Year it ended', form.get('school-' ~ k ~ '-year'), attrs='maxlength="4" inputmode="numeric"') }}
+          </div>
+        </fieldset>
+      {% endfor %}
+    </section>
+
+    <section class="card stack">
+      <h2>Skills and More</h2>
+      {{ textarea('skills', 'Skills', form.get('skills'), hint='Separated by commas: "Excel, customer service, Canva"', attrs='rows="2" maxlength="600"') }}
+      {{ textarea('certifications', 'Certificates', form.get('certifications'), hint='One per line, with the year', attrs='rows="2" maxlength="600"') }}
+      {{ field('languages', 'Languages', form.get('languages'), attrs='maxlength="200" placeholder="English, Filipino"') }}
+      {% for k in range(1, slots.PROJECT_SLOTS + 1) %}
+        <fieldset class="slot">
+          <legend>Project {{ k }} <span class="hint">School, volunteer or your own</span></legend>
+          {{ field('project-' ~ k ~ '-name', 'Name', form.get('project-' ~ k ~ '-name'), attrs='maxlength="100"') }}
+          {{ textarea('project-' ~ k ~ '-details', 'What you did', form.get('project-' ~ k ~ '-details'), hint='One thing per line', attrs='rows="3" maxlength="1500"') }}
+        </fieldset>
+      {% endfor %}
+    </section>
+
+    <div class="card form-actions sticky-actions">
+      <span class="muted small">{% if practice %}Practice mode puts your answers in order, for free.{% else %}About 5 to 10 cents with {{ model_label }}.{% if turns_left is not none %} Claude turns left today: {{ turns_left }}.{% endif %}{% endif %}</span>
+      <a class="button button-quiet" href="{{ url_for('builder.index') }}">Cancel</a>
+      <button class="button" type="submit">{{ icon('sparkle') }} Write my resume</button>
+    </div>
+  </form>
+{% endblock %}

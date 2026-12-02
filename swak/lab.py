@@ -19,7 +19,7 @@ FINISHED = ("done", "needs_review", "failed")
 LAYERS = (("schema", "Shape (the API's layer)", "The answer wasn't JSON of the right shape."),
           ("rules", "Rules (Pydantic)", "A length, range, date or must-have rule was broken."),
           ("grounding", "Grounding (the documents)", "A quote, a line or a listed skill didn't match the documents."))
-KIND_WORDS = {"read": "Reading", "judge": "Judging", "advice": "Gap advice"}
+KIND_WORDS = {"read": "Reading", "judge": "Judging", "advice": "Gap advice", "build": "Resume Builder"}
 
 
 def scoped(query, user):

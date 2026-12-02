@@ -104,5 +104,8 @@ def answer(shape, messages):
         return resume_answer(lines)
     if name == "JobProfile":
         return job_answer(lines, messages)
+    if name == "ResumeDraft":
+        from . import practice_builder
+        return practice_builder.answer(shape, messages)
     from . import practice_match
     return practice_match.answer(shape, messages)

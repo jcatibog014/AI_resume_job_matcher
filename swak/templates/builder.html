@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_head %}
+{% from "_icons.html" import icon %}
+{% from "_score.html" import score_tag %}
+{% block title %}Resume Builder - {{ APP_NAME }}{% endblock %}
+{% block content %}
+  {{ page_head('Resume Builder') }}
+  <ul class="steps builder-start">
+    <li class="step step-resume">
+      <h2>Improve for a Job</h2>
+      <p>Pick one of your resumes and the job you want. Claude rewrites it for that job, using only your own facts, and asks about what is missing. Your original stays as it is.</p>
+      <a class="button" href="{{ url_for('builder.improve') }}">{{ icon('sparkle') }} Improve a resume</a>
+    </li>
+    <li class="step step-match">
+      <h2>Create From Scratch</h2>
+      <p>No resume yet? Answer a short form about your jobs, schooling and skills, and Claude writes your first resume for the position you want.</p>
+      <a class="button button-quiet" href="{{ url_for('builder.create') }}">{{ icon('plus') }} Create a resume</a>
+    </li>
+  </ul>
+  {% if drafts %}
+    <section class="card">
+      <h2>Your Drafts</h2>
+      <ul class="draft-list">
+        {% for d in drafts %}
+          {% set before, after = scores[d.id] %}
+          <li>
+            <a href="{{ url_for('builder.show', draft_id=d.id) }}">
+              <span class="draft-title">{{ d.target_title }}</span>
+              <span class="draft-meta">{{ mode_words[d.mode] }} · {{ d.created_at|short_day }}{% if d.sample %} · Sample{% endif %}</span>
+              <span class="draft-state">
+                {% if d.status in ('queued', 'running') %}<span class="pill pill-accent">Writing</span>
+                {% elif d.status == 'failed' %}<span class="pill pill-danger">Didn't finish</span>
+                {% elif after and after.score is not none %}
+                  {% if before and before.score is not none %}<span class="score-from">{{ before.score }} {{ icon('arrow', 14) }}</span>{% endif %}{{ score_tag(after, verdict) }}
+                {% elif d.saved_resume_id %}<span class="pill pill-ok">Saved as a resume</span>
+                {% else %}<span class="pill">Draft</span>{% endif %}
+              </span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+{% endblock %}
