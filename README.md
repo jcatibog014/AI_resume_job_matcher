@@ -146,9 +146,18 @@ Settings has one page for each part: Account, Preferences (time zone and dark mo
 
 ![Settings](docs/screenshots/settings.png)
 
-It works on phones too, and it has a dark mode (in Settings):
+It works on phones too, and it has a dark mode (in Settings). On a phone:
+
+- The menu bar stays at the top, so the menu is always one tap away.
+- Lists like Jobs and Match History show each row as a small card.
+- On a long match page, the buttons under the score jump to the skills, Close the Gaps and Why This Score.
+- Menus like "Change" open at the bottom of the screen, near your thumb. Tap the dark part of the page to close them.
 
 ![On a phone](docs/screenshots/phone-match.png)
+
+![Jobs on a phone](docs/screenshots/phone-jobs.png)
+
+![The Change menu on a phone](docs/screenshots/phone-change.png)
 
 ![Dark mode](docs/screenshots/match-dark.png)
 
@@ -168,7 +177,7 @@ It works on phones too, and it has a dark mode (in Settings):
 | Pages | HTML, CSS, a little JavaScript | Every page also works without JavaScript |
 | Fonts | Fredoka, Nunito | Round and friendly |
 | Hosting | Render | Runs the website |
-| Checks | The tests (195 of them), pytest | They never call Claude or the internet |
+| Checks | The tests (197 of them), pytest | They never call Claude or the internet |
 
 ## Run It on Your PC
 

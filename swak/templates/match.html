@@ -64,13 +64,21 @@
           {{ gauge(match.score) }}
           <p>{{ verdict_sentence }}</p>
           <p class="score-counts">
-            <span class="count-pill count-have">{{ tally.have }} you have</span>
-            <span class="count-pill count-related">{{ tally.related }} related</span>
-            <span class="count-pill count-missing">{{ tally.missing }} missing</span>
+            {# Each count jumps to its column: on a phone the columns are far down a long page. #}
+            <a class="count-pill count-have" href="#fit-have">{{ tally.have }} you have</a>
+            <a class="count-pill count-related" href="#fit-related">{{ tally.related }} related</a>
+            <a class="count-pill count-missing" href="#fit-missing">{{ tally.missing }} missing</a>
             {% if tally.covered %}<span class="count-pill">{{ tally.covered }} covered</span>{% endif %}
           </p>
         </div>
       </section>
+
+      {# On a phone (one column) the page is long, so a short list jumps to the cards further down. #}
+      <nav class="jump-links" aria-label="On this page">
+        <a href="#fit-heading">Skills</a>
+        {% if gaps or match.advice %}<a href="#gaps">Close the Gaps</a>{% endif %}
+        <a href="#why">Why This Score</a>
+      </nav>
 
       {% for t in main_templates %}{% include t %}{% endfor %}
 
@@ -78,7 +86,7 @@
         <h2 id="fit-heading" class="visually-hidden">Skill by Skill</h2>
         <div class="fit-columns">
           {% for fit, label, piece in columns %}
-            <div class="fit-column fit-{{ fit }}">
+            <div class="fit-column fit-{{ fit }}" id="fit-{{ fit }}">
               <h3>{{ label }} <span class="count">{{ by_fit[fit]|length }}</span></h3>
               {% if by_fit[fit] %}
                 <ul class="pieces pieces-column">{% for item in by_fit[fit] %}{{ item_piece(item) }}{% endfor %}</ul>
