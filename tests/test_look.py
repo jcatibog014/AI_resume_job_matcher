@@ -94,7 +94,18 @@ def test_every_page_sends_the_strict_security_headers(client):
     assert response.headers["X-Content-Type-Options"] == "nosniff"
 
 
-def test_the_logo_has_no_background():
-    """The jigsaw piece stands on whatever is behind it: nothing fills its whole box."""
+def test_the_logo_is_the_owners_file_with_no_background():
+    """static/icons/logo.svg is docs/logo/swak-logo.svg, it has no fixed size (pages size it), no signed
+    metadata, and nothing fills its whole box (it stands on whatever is behind it)."""
     site = (ROOT / "static" / "icons" / "logo.svg").read_text(encoding="utf-8")
-    assert "<rect" not in site and "viewBox=\"0 0 64 64\"" in site
+    owners = (ROOT.parent / "docs" / "logo" / "swak-logo.svg").read_text(encoding="utf-8")
+    assert site == owners
+    assert "<metadata" not in site and 'width="1024"' not in site
+    view = re.search(r'viewBox="([\d.\s-]+)"', site).group(1).split()
+    assert f'x="{view[0]}" y="{view[1]}"' not in site  # no rectangle laid over the whole picture
+
+
+def test_the_wide_logo_keeps_its_shape(client):
+    """logo(size) sets the height; the width follows the logo's 266 by 146 shape."""
+    page = text(client.get("/login"))
+    assert 'width="153" height="84"' in page
