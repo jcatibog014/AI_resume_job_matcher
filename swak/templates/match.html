@@ -25,7 +25,7 @@
 {% endmacro %}
 
 {% block content %}
-  {% call page_head(job.title, back=url_for('matches.index'), back_label='Matches') %}
+  {% call page_head(job.title, back=url_for('matches.index'), back_label='Match History') %}
     {% if not busy and not match.sample %}
       <form method="post" action="{{ url_for('matches.again', match_id=match.id) }}"
             data-confirm="Match again? The fits are worked out again from the skills as they are now, and your changes to this match are replaced.">
@@ -37,7 +37,7 @@
     <span>{{ icon('job') }} <span><a href="{{ url_for('jobs.show', document_id=job.id) }}">{{ job.company or 'The job post' }}</a>{% if job.location %}, {{ job.location }}{% endif %}</span></span>
     <span>{{ icon('resume') }} <a href="{{ url_for('resumes.show', document_id=resume.id) }}">{{ resume.title }}</a></span>
     {% if match.finished_at %}<span>Matched {{ match.finished_at|short_day }}</span>{% endif %}
-    {% if match.sample %}<span class="pill">Sample</span>{% endif %}
+    {% if match.sample %}<span class="pill pill-sample">Sample</span>{% endif %}
   </p>
 
   {% if busy %}

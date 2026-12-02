@@ -1,35 +1,72 @@
-"""Settings: your account, password, recovery code, the theme, and leaving.
+"""Settings: several small pages with their own menu (a "master-detail" layout).
 
-The menus only navigate: the theme and Log out live here (the owner's rule).
-Later stages add their own sections (the Send to Swak button, API keys)
-by putting a template name in `sections`.
+    Account          your name, password, recovery code, log out
+    Preferences      time zone and theme
+    Send to Swak     the bookmark button for LinkedIn and JobStreet
+    Developer        the Swak API guide and your API keys
+    Plan and Usage   your Claude turns today
+    Danger Zone      delete your account
+
+The menus elsewhere only navigate: the theme and Log out live here (the owner's
+rule). Every page has its own Save button. Other modules add to a page through
+`sections` (page, template, function(s, user) -> dict of values) and handle their
+own form actions through `handlers` ({"action": (page, function(s, user) -> response)}).
 """
-from flask import Blueprint, flash, g, redirect, render_template, request, session, url_for
+from flask import Blueprint, abort, current_app, flash, g, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
 
-from .. import auth, db
-from ..dates import is_zone, zone_names
+from .. import auth, budget, db, llm, pricing, runs
+from ..dates import is_zone, utcnow, zone_names
 from ..models import User
 
 bp = Blueprint("settings", __name__)
-# Later stages add their sections: (template name, function(s, user) -> dict of values)
-sections = []
+PAGES = (("account", "Account", "user"), ("preferences", "Preferences", "settings"),
+         ("browser-button", "Send to Swak", "bookmark"), ("developer", "Developer", "api"),
+         ("usage", "Plan and Usage", "sparkle"), ("danger", "Danger Zone", "alert"))
+PAGE_NAMES = {name for name, _, _ in PAGES}
+sections = []   # (page, template name, function(s, user) -> dict of template values)
+handlers = {}   # {"action": (page, function(s, user) -> response)}
 
 
-def page(errors=None, form=None, status=200):
+def to(page, anchor=None):
+    return redirect(url_for("settings.page", name=page, _anchor=anchor))
+
+
+def show(name, errors=None, form=None, status=200):
     s = db.session()
-    values = {}
-    for _, values_of in sections:
-        values.update(values_of(s, g.user))
-    return render_template("settings.html", errors=errors or {}, form=form or {}, zones=sorted(zone_names()),
-                           settings_sections=[name for name, _ in sections], **values), status
+    app = current_app._get_current_object()
+    values = {"zones": sorted(zone_names()), "page_templates": []}
+    for page, template, values_of in sections:
+        if page == name:
+            values["page_templates"].append(template)
+            values.update(values_of(s, g.user))
+    if name == "usage":
+        values.update(practice=llm.is_practice(app),
+                      turns_left=None if g.user.is_admin else budget.left_today(s, app, g.user, utcnow()),
+                      per_day=budget.allowed_per_day(app, g.user), model_label=pricing.model(runs.current_model(s)).label)
+    return render_template("settings.html", page=name, pages=PAGES, errors=errors or {}, form=form or {},
+                           **values), status
 
 
 @bp.route("/settings", methods=["GET", "POST"])
 @auth.login_required
 def index():
-    if request.method == "GET":
-        return page()
+    if request.method == "POST":  # older forms post here: they still work
+        return act()
+    return to("account")
+
+
+@bp.route("/settings/<name>", methods=["GET", "POST"])
+@auth.login_required
+def page(name):
+    if name not in PAGE_NAMES:
+        abort(404)
+    if request.method == "POST":
+        return act()
+    return show(name)
+
+
+def act():
     s = db.session()
     action = request.form.get("action")
     user = g.user
@@ -38,18 +75,22 @@ def index():
     if action == "account":
         auth.not_for_demo("The demo can't change its account.")
         name = " ".join(request.form.get("name", "").split())
-        zone = request.form.get("time_zone", "")
         problem = auth.name_problem(name)
         if problem:
-            errors["name"] = problem
-        if not is_zone(zone):
-            errors["time_zone"] = "Choose a time zone from the list."
-        if errors:
-            return page(errors, request.form, 400)
-        user.name, user.time_zone = name or None, zone
+            return show("account", {"name": problem}, request.form, 400)
+        user.name = name or None
         s.commit()
         flash("Your account is saved.")
-        return redirect(url_for("settings.index", _anchor="account"))
+        return to("account")
+
+    if action == "preferences":
+        zone = request.form.get("time_zone", "")
+        if not is_zone(zone):
+            return show("preferences", {"time_zone": "Choose a time zone from the list."}, request.form, 400)
+        user.time_zone = zone
+        s.commit()
+        flash("Your preferences are saved.")
+        return to("preferences")
 
     if action == "password":
         auth.not_for_demo("The demo can't change its password.")
@@ -59,12 +100,12 @@ def index():
         if problem:
             errors["new_password"] = problem
         if errors:
-            return page(errors, {}, 400)
+            return show("account", errors, {}, 400)
         auth.set_password(user, request.form["new_password"])
         s.commit()
         auth.log_in(user)  # this device stays logged in; every other one is logged out
         flash("Your password is changed. Other devices are logged out.")
-        return redirect(url_for("settings.index", _anchor="account"))
+        return to("account")
 
     if action == "recovery":
         auth.not_for_demo("The demo has no recovery code.")
@@ -75,8 +116,7 @@ def index():
     if action == "delete":
         auth.not_for_demo("The demo is deleted by itself after 24 hours.")
         if request.form.get("confirm_username", "").strip().lower() != user.username:
-            errors["confirm_username"] = "Type your username to delete your account."
-            return page(errors, {}, 400)
+            return show("danger", {"confirm_username": "Type your username to delete your account."}, {}, 400)
         # ON DELETE CASCADE removes every resume, job and match with it.
         s.delete(s.get(User, user.id))
         s.commit()
@@ -84,11 +124,6 @@ def index():
         flash("Your account and everything in it are deleted.")
         return redirect(url_for("auth.login"))
 
-    handler = handlers.get(action)
-    if handler:
-        return handler(s, user)
-    return redirect(url_for("settings.index"))
-
-
-# Later stages add form actions: {"action name": function(s, user) -> response}
-handlers = {}
+    if action in handlers:
+        return handlers[action][1](s, user)
+    return to("account")

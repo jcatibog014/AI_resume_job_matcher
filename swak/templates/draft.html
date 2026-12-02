@@ -23,7 +23,7 @@
     <span>{{ icon('sparkle') }} {{ mode_words[draft.mode] }}</span>
     {% if draft.mode == 'improve' and draft.resume_id %}<span>{{ icon('resume') }} <a href="{{ url_for('resumes.show', document_id=draft.resume_id) }}">The original resume</a></span>{% endif %}
     {% if draft.job_id %}<span>{{ icon('job') }} <a href="{{ url_for('jobs.show', document_id=draft.job_id) }}">The job post</a></span>{% endif %}
-    {% if draft.sample %}<span class="pill">Sample</span>{% endif %}
+    {% if draft.sample %}<span class="pill pill-sample">Sample</span>{% endif %}
   </p>
 
   {% if busy %}

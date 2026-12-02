@@ -21,7 +21,7 @@
     <div class="card" data-receive-empty hidden>
       <h2>Nothing Was Sent</h2>
       <p class="muted">Open a job post on LinkedIn, JobStreet or any job site, and click the Send to Swak bookmark there.</p>
-      <a class="button button-quiet" href="{{ url_for('settings.index', _anchor='send-to-swak') }}">{{ icon('bookmark') }} Set up the button</a>
+      <a class="button button-quiet" href="{{ url_for('settings.page', name='browser-button') }}">{{ icon('bookmark') }} Set up the button</a>
     </div>
     <form method="post" action="{{ url_for('jobs.new') }}" class="card stack new-doc-form" data-receive-form hidden>
       {{ csrf() }}

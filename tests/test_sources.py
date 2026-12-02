@@ -123,8 +123,8 @@ def test_imports_are_limited_per_hour(app, user, monkeypatch):
 
 def test_the_button_is_in_settings_and_points_here(app, user):
     client, _ = user
-    page = text(client.get("/settings"))
-    assert "Send to Swak Button" in page and 'href="javascript:' in page
+    page = text(client.get("/settings/browser-button"))
+    assert "The Send to Swak Button" in page and 'href="javascript:' in page
     assert "http://localhost/jobs/receive#" in page
     assert "Send From LinkedIn or JobStreet" in text(client.get("/jobs/new"))
 
@@ -187,7 +187,7 @@ def read_resume(client):
 def test_searching_shows_results_with_a_quick_fit(app, user, remotive):
     client, _ = user
     read_resume(client)
-    page = words(client.get("/find?q=data+analyst"))
+    page = words(client.get("/jobs/discover?q=data+analyst"))
     assert "Remote Data Analyst" in page and "Ani Agritech" in page and "Remotive 2" in page
     assert "Quick fit 3 of 5" in page  # SQL, Python and dashboards yes; Looker and communication no
     assert remotive == [{"search": "data analyst", "limit": 20}]
@@ -195,8 +195,8 @@ def test_searching_shows_results_with_a_quick_fit(app, user, remotive):
 
 def test_a_search_is_kept_for_twelve_hours(app, user, remotive):
     client, _ = user
-    client.get("/find?q=Data  Analyst")
-    page = words(client.get("/find?q=data+analyst"))
+    client.get("/jobs/discover?q=Data  Analyst")
+    page = words(client.get("/jobs/discover?q=data+analyst"))
     assert len(remotive) == 1 and "from the last 12 hours" in page
     with app.app_context():
         assert db.session().get(SearchCache, "remotive:data analyst:") is not None
@@ -205,8 +205,8 @@ def test_a_search_is_kept_for_twelve_hours(app, user, remotive):
 def test_saving_a_result_and_matching_it(app, user, remotive):
     client, _ = user
     resume_id = read_resume(client)
-    client.get("/find?q=data+analyst")
-    response = post(client, "/find/save", {"provider": "remotive", "id": "remotive-1", "q": "data analyst",
+    client.get("/jobs/discover?q=data+analyst")
+    response = post(client, "/jobs/discover/save", {"provider": "remotive", "id": "remotive-1", "q": "data analyst",
                                            "location": "", "resume": resume_id, "then": "match"})
     job = the_job(app)
     assert (job.title, job.source_kind, job.source_name, job.company) == ("Remote Data Analyst", "search", "Remotive", "Ani Agritech")
@@ -225,11 +225,11 @@ def test_jooble_is_searched_with_a_key(app, user, remotive, monkeypatch):
         return JsonResponse({"jobs": [{"id": 9, "title": "<b>Data</b> Analyst", "company": "Maya", "location": "Pasig",
                                        "link": "https://jooble.org/desc/9", "snippet": "SQL and Excel.", "updated": "2026-11-30"}]})
     monkeypatch.setattr(job_search, "http_post", post_json)
-    page = words(client.get("/find?q=data+analyst&location=Pasig"))
+    page = words(client.get("/jobs/discover?q=data+analyst&location=Pasig"))
     assert sent == [("https://jooble.org/api/test-key", {"keywords": "data analyst", "location": "Pasig"})]
     assert "Jooble 1" in page and "Only a short snippet" in page
     # A snippet is too short to be a job description.
-    response = post(client, "/find/save", {"provider": "jooble", "id": "jooble-9", "q": "data analyst", "location": "Pasig"})
+    response = post(client, "/jobs/discover/save", {"provider": "jooble", "id": "jooble-9", "q": "data analyst", "location": "Pasig"})
     assert "too short to match" in text(client.get(response.location))
 
 
@@ -239,12 +239,12 @@ def test_a_provider_that_fails_says_so(app, user, monkeypatch):
     def broken(url, **kwargs):
         raise job_search.requests.ConnectionError("down")
     monkeypatch.setattr(job_search, "http_get", broken)
-    assert "Remotive didn't answer" in text(client.get("/find?q=analyst"))
+    assert "Remotive didn't answer" in text(client.get("/jobs/discover?q=analyst"))
 
 
 def test_the_demo_has_a_practice_board(demo, remotive):
     client, _ = demo
-    page = words(client.get("/find?q=analyst"))
+    page = words(client.get("/jobs/discover?q=analyst"))
     assert "Practice Board" in page and "Kape Cloud" in page
 
 

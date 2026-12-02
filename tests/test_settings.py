@@ -7,12 +7,14 @@ from .conftest import is_logged_in, post, text
 
 def test_saving_the_account(app, user):
     client, user_id = user
-    response = post(client, "/settings", {"action": "account", "name": "  Maria   S. ", "time_zone": "Asia/Tokyo"})
-    assert response.status_code == 302
+    response = post(client, "/settings/account", {"action": "account", "name": "  Maria   S. "})
+    assert response.location.endswith("/settings/account")
+    response = post(client, "/settings/preferences", {"action": "preferences", "time_zone": "Asia/Tokyo"})
+    assert response.location.endswith("/settings/preferences")
     with app.app_context():
         me = db.session().get(User, user_id)
         assert (me.name, me.time_zone) == ("Maria S.", "Asia/Tokyo")
-    bad = post(client, "/settings", {"action": "account", "name": "", "time_zone": "Mars/Base"})
+    bad = post(client, "/settings/preferences", {"action": "preferences", "time_zone": "Mars/Base"})
     assert bad.status_code == 400 and "Choose a time zone from the list." in text(bad)
 
 
@@ -37,5 +39,18 @@ def test_the_demo_cannot_change_its_account(demo):
     client, _ = demo
     assert post(client, "/settings", {"action": "account", "name": "X", "time_zone": "Asia/Manila"}).status_code == 403
     assert post(client, "/settings", {"action": "delete", "confirm_username": "x"}).status_code == 403
-    page = text(client.get("/settings"))
-    assert "Leave the demo" in page and "Delete Your Account" not in page
+    assert client.get("/settings").location.endswith("/settings/account")
+    assert "Leave the demo" in text(client.get("/settings/account"))
+    danger = text(client.get("/settings/danger"))
+    assert "Delete my account" not in danger and "deleted by itself" in danger
+
+
+def test_settings_has_a_page_for_each_part(user):
+    client, _ = user
+    for name, heading in [("account", "Account"), ("preferences", "Preferences"), ("browser-button", "Send to Swak"),
+                          ("developer", "Developer"), ("usage", "Plan and Usage"), ("danger", "Danger Zone")]:
+        page = text(client.get(f"/settings/{name}"))
+        assert f'href="/settings/{name}" aria-current="page"' in page and heading in page, name
+    assert client.get("/settings/nothing").status_code == 404
+    assert "Delete Your Account" in text(client.get("/settings/danger"))
+    assert "Delete Your Account" not in text(client.get("/settings/account"))

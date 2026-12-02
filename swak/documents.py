@@ -21,7 +21,7 @@ URL_MAX = 500
 LIMITS = {"resume": 20, "job": 300}
 DEMO_LIMITS = {"resume": 6, "job": 40}
 SOURCE_WORDS = {"paste": "Pasted", "pdf": "PDF file", "docx": "Word file", "txt": "Text file", "link": "Job link",
-                "bookmark": "Send to Swak", "search": "Find Jobs", "api": "Swak API",
+                "bookmark": "Send to Swak", "search": "Discover Jobs", "api": "Swak API",
                 "builder": "Resume Builder"}
 
 

@@ -3,7 +3,7 @@
 {% from "_icons.html" import icon %}
 {% block title %}Match a Resume - {{ APP_NAME }}{% endblock %}
 {% block content %}
-  {{ page_head('Match a Resume', back=url_for('matches.index'), back_label='Matches') }}
+  {{ page_head('Match a Resume', back=url_for('matches.index'), back_label='Match History') }}
   {% if not resumes or not jobs %}
     <div class="card new-match">
       <h2>{{ 'First, Add a Resume' if not resumes else 'First, Add a Job' }}</h2>

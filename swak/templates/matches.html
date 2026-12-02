@@ -2,9 +2,9 @@
 {% from "_macros.html" import page_head, empty %}
 {% from "_icons.html" import icon %}
 {% from "_score.html" import score_tag, gauge %}
-{% block title %}Matches - {{ APP_NAME }}{% endblock %}
+{% block title %}Match History - {{ APP_NAME }}{% endblock %}
 {% block content %}
-  {% call page_head('Matches') %}
+  {% call page_head('Match History') %}
     <a class="button" href="{{ url_for('matches.new') }}">{{ icon('match') }} Match a resume</a>
   {% endcall %}
   {% if items %}
@@ -16,7 +16,7 @@
             <tr>
               <td class="col-job"><a href="{{ url_for('matches.show', match_id=m.id) }}">{{ m.job.title }}</a>{% if m.job.company %}<small>{{ m.job.company }}</small>{% endif %}</td>
               <td>{{ m.resume.title }}</td>
-              <td>{{ score_tag(m, verdict) }}{% if m.sample %} <span class="pill">Sample</span>{% endif %}</td>
+              <td>{{ score_tag(m, verdict) }}{% if m.sample %} <span class="pill pill-sample">Sample</span>{% endif %}</td>
               <td class="hide-small">{% if m.score is not none %}{{ gauge(m.score, small=True) }}{% endif %}</td>
               <td class="hide-small">{{ m.created_at|short_day }}</td>
             </tr>

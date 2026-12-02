@@ -16,7 +16,7 @@
             <span class="doc-card-title">{{ doc.title }}</span>
             <span class="doc-card-meta">{{ source_words(doc) }} · {{ doc.word_count|number }} words · added {{ doc.created_at|short_day }}</span>
             {% if resume_card_extra is defined %}{{ resume_card_extra(doc) }}{% endif %}
-            {% if doc.sample %}<span class="pill">Sample</span>{% endif %}
+            {% if doc.sample %}<span class="pill pill-sample">Sample</span>{% endif %}
           </a>
         </li>
       {% endfor %}

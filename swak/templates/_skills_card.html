@@ -48,23 +48,28 @@
       <ul class="pieces">
         {% for skill in group %}
           {% call skill_piece(skill, 'extra' if document.is_resume else ('have' if skill.importance != 'nice' else 'plain')) %}
-            <span class="piece-actions">
-              {% if skill.review == 'unreviewed' %}
-                <form method="post" action="{{ url_for('review.skill_review', skill_id=skill.id) }}">{{ csrf() }}<input type="hidden" name="decision" value="accept">
-                  <button class="chip-button" type="submit" title="This skill is right">{{ icon('check', 14) }} Right</button></form>
-                <form method="post" action="{{ url_for('review.skill_review', skill_id=skill.id) }}">{{ csrf() }}<input type="hidden" name="decision" value="reject">
-                  <button class="chip-button" type="submit" title="Wrong: leave it out of matching">{{ icon('x', 14) }} Wrong</button></form>
-              {% else %}
-                <span class="checked-tag">{{ icon('check' if skill.review == 'accepted' else 'x', 14) }} {{ ('Edited' if skill.edited else 'Checked') if skill.review == 'accepted' else 'Left out of matching' }}</span>
-                <form method="post" action="{{ url_for('review.skill_review', skill_id=skill.id) }}">{{ csrf() }}<input type="hidden" name="decision" value="undo">
-                  <button class="link-button small" type="submit">Undo</button></form>
-              {% endif %}
-              <a class="chip-button" href="{{ url_for('review.skill_edit', skill_id=skill.id) }}" title="Edit {{ skill.canonical }}">{{ icon('pencil', 14) }}<span class="visually-hidden"> Edit {{ skill.canonical }}</span></a>
-            </span>
+            {# Right / Wrong / Edit live behind a "..." menu, so the pieces stay calm (the owner's design review). #}
+            {% if skill.review == 'accepted' %}<span class="piece-status ok" title="{{ 'Edited' if skill.edited else 'Checked' }}">{{ icon('check', 14) }}<span class="visually-hidden">{{ 'Edited' if skill.edited else 'Checked' }}</span></span>
+            {% elif skill.review == 'rejected' %}<span class="piece-status no" title="Left out of matching">{{ icon('x', 14) }}<span class="visually-hidden">Left out of matching</span></span>{% endif %}
+            <details class="piece-menu" data-popover>
+              <summary class="menu-dots" aria-label="Actions for {{ skill.canonical }}">{{ icon('dots', 16) }}</summary>
+              <div class="piece-menu-body">
+                {% if skill.review == 'unreviewed' %}
+                  <form method="post" action="{{ url_for('review.skill_review', skill_id=skill.id) }}">{{ csrf() }}<input type="hidden" name="decision" value="accept">
+                    <button class="menu-item" type="submit">{{ icon('check', 14) }} Right</button></form>
+                  <form method="post" action="{{ url_for('review.skill_review', skill_id=skill.id) }}">{{ csrf() }}<input type="hidden" name="decision" value="reject">
+                    <button class="menu-item" type="submit">{{ icon('x', 14) }} Wrong: leave it out</button></form>
+                {% else %}
+                  <form method="post" action="{{ url_for('review.skill_review', skill_id=skill.id) }}">{{ csrf() }}<input type="hidden" name="decision" value="undo">
+                    <button class="menu-item" type="submit">{{ icon('retry', 14) }} Undo "{{ ('Edited' if skill.edited else 'Right') if skill.review == 'accepted' else 'Wrong' }}"</button></form>
+                {% endif %}
+                <a class="menu-item" href="{{ url_for('review.skill_edit', skill_id=skill.id) }}">{{ icon('pencil', 14) }} Edit</a>
+              </div>
+            </details>
           {% endcall %}
         {% endfor %}
       </ul>
     {% endfor %}
-    <p class="muted small">{% if document.sample %}Sample skills, made for the demo (not by Claude).{% elif read_run %}Read {{ read_run.finished_at|ago if read_run.finished_at else '' }} by {{ 'practice mode' if read_run.practice else read_run.served_model or read_run.model }}{% if read_run.attempts > 1 %}, after {{ read_run.attempts - 1 }} {{ 'repair' if read_run.attempts == 2 else 'repairs' }}{% endif %}.{% endif %} Click a line number to see where a skill came from.</p>
+    <p class="muted small">{% if document.sample %}Sample skills, made for the demo (not by Claude).{% elif read_run %}Read {{ read_run.finished_at|ago if read_run.finished_at else '' }} by {{ 'practice mode' if read_run.practice else read_run.served_model or read_run.model }}{% if read_run.attempts > 1 %}, after {{ read_run.attempts - 1 }} {{ 'repair' if read_run.attempts == 2 else 'repairs' }}{% endif %}.{% endif %} Click a line number to see where a skill came from, and use the {{ icon('dots', 14) }} on a skill to mark it right or wrong, or edit it.</p>
   {% endif %}
 </section>

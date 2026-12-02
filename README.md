@@ -100,17 +100,17 @@ Choose a resume, and Swak ranks all your saved jobs. A real score shows for jobs
 1. **Paste** the job post, or upload it.
 2. **Import from a link.** Many job sites (JobStreet, Kalibrr, company career pages) put the job's details inside the page. Swak reads them. LinkedIn usually says no, because you must be logged in.
 3. **The Send to Swak button.** Put it in your browser's bookmarks once. When you read a job on LinkedIn or JobStreet, click it. The job opens in Swak, and you check it and press Save. It is like copy and paste: it only reads the page you are looking at.
-4. **Find Jobs.** Swak searches free job sites (Remotive, and Jooble with a free key) and gives every result a quick fit.
+4. **Discover Jobs.** This is the second tab of Jobs. Swak searches free job sites (Remotive, and Jooble with a free key) and gives every result a quick fit.
 
 ![Add a job](docs/screenshots/add-job.png)
 
 ![The Send to Swak button](docs/screenshots/send-to-swak.png)
 
-![Find Jobs](docs/screenshots/find.png)
+![Discover Jobs](docs/screenshots/find.png)
 
 ## The Swak API
 
-Your other apps can use Swak too. Make a key in Settings. Send a resume and a job, and you get back the score and every skill with its proof, as JSON.
+Your other apps can use Swak too. Go to **Settings > Developer** and make a key. Send a resume and a job, and you get back the score and every skill with its proof, as JSON. The guide on the same page has steps you can open one by one.
 
 ![The Swak API](docs/screenshots/api.png)
 
@@ -142,6 +142,10 @@ Open the site and click **Try the demo**. You are Bea Santos, a junior data anal
 
 ![Home](docs/screenshots/home.png)
 
+Settings has one page for each part: Account, Preferences (time zone and dark mode), Send to Swak, Developer (the API), Plan and Usage (your Claude turns for today) and Danger Zone (delete your account). Your older matches are in **Match history** on Home.
+
+![Settings](docs/screenshots/settings.png)
+
 It works on phones too, and it has a dark mode (in Settings):
 
 ![On a phone](docs/screenshots/phone-match.png)
@@ -164,7 +168,7 @@ It works on phones too, and it has a dark mode (in Settings):
 | Pages | HTML, CSS, a little JavaScript | Every page also works without JavaScript |
 | Fonts | Fredoka, Nunito | Round and friendly |
 | Hosting | Render | Runs the website |
-| Checks | The tests (191 of them), pytest | They never call Claude or the internet |
+| Checks | The tests (195 of them), pytest | They never call Claude or the internet |
 
 ## Run It on Your PC
 

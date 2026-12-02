@@ -23,7 +23,7 @@ from . import documents as document_views
 from . import settings as settings_views
 
 bp = Blueprint("sources", __name__)
-find_bp = Blueprint("find", __name__, url_prefix="/find")
+find_bp = Blueprint("find", __name__, url_prefix="/jobs/discover")
 
 
 def bookmarklet(base_url):
@@ -40,7 +40,7 @@ def bookmark_values(s, user, *args):
 
 
 document_views.new_job_ways.extend(["_way_link.html", "_way_bookmark.html"])
-settings_views.sections.append(("_settings_bookmark.html", bookmark_values))
+settings_views.sections.append(("browser-button", "_settings_bookmark.html", bookmark_values))
 
 
 def existing_job(s, user, url):
@@ -110,7 +110,13 @@ def receive():
     return render_template("receive.html")
 
 
-# ---------- Find Jobs ----------
+# ---------- Find Jobs (the Discover Jobs tab of Jobs) ----------
+
+@bp.get("/find")
+def old_find():
+    """Find Jobs used to be its own page; it is now the Discover Jobs tab of Jobs."""
+    return redirect(url_for("find.index", **request.args))
+
 
 def read_resumes(s, user):
     return [d for d in documents.listing(s, user, "resume") if match.is_read(d)]
