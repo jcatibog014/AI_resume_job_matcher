@@ -212,6 +212,12 @@ def judge(s, app, run, resume, job, unsure, client=None):
                       f"{runs.MAX_ATTEMPTS - 1} tries to fix it.")
         s.commit()
         return None
+    runs.finish(run, outcome.problems)
+    return drafts_from(unsure, outcome)
+
+
+def drafts_from(unsure, outcome):
+    """Claude's checked judgement -> one Draft per unsure job skill (also used by the Quality Lab)."""
     flags = runs.flags_by_item(outcome.problems, "judgements")
     unasked = [p.message for p in outcome.problems if p.path == "judgements"]
     by_name = {}
@@ -233,7 +239,6 @@ def judge(s, app, run, resume, job, unsure, client=None):
         entry, evidence, flag = found
         fit = entry.fit if (entry.fit == "missing" or evidence) else "missing"
         drafts.append(Draft(skill, fit, "claude", None, evidence if fit != "missing" else [], entry.reason, flag))
-    runs.finish(run, outcome.problems)
     return drafts
 
 

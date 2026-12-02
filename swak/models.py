@@ -312,3 +312,26 @@ class ApiKey(Base):
     key_hash: Mapped[str] = mapped_column(String(64), unique=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     last_used_at: Mapped[datetime | None] = mapped_column(DateTime)
+
+
+class EvalRun(Base):
+    """One run of the Quality Lab's test set (evals.py): every case, one prompt version and one model."""
+    __tablename__ = "eval_runs"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    prompt_version: Mapped[str] = mapped_column(String(20))
+    model: Mapped[str] = mapped_column(String(40))
+    practice: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    sample: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    # queued -> running -> done | failed
+    status: Mapped[str] = mapped_column(String(20), default="queued", server_default="queued")
+    cost_micros: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    estimate_micros: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    # One entry per case: {"case", "title", "found", "fits", "grounding", "score", "in_band", "made_up", ...}
+    results: Mapped[list] = mapped_column(JSON, default=list)
+    summary: Mapped[dict] = mapped_column(JSON, default=dict)  # the averages (evals.summary)
+    error: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime)

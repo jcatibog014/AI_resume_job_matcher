@@ -4,10 +4,10 @@ Prices are US dollars per million tokens (Anthropic's price list, November
 2026). We count money in MICRO-DOLLARS (an int: 1_000_000 = $1), so a
 thousand small calls add up exactly.
 
-- input: what we send (the instructions + the transcript)
+- input: what we send (the instructions + the resume and the job)
 - output: what Claude writes, its thinking included (thinking is billed as output)
-- cache_write / cache_read: the transcript is marked for the prompt cache, so a
-  repair retry (summarize.py) reads it back for a small part of the price.
+- cache_write / cache_read: the documents are marked for the prompt cache, so a
+  repair turn (runs.py) reads them back for a small part of the price.
 """
 from dataclasses import dataclass
 
@@ -26,11 +26,11 @@ class Model:
 
 
 MODELS = {
-    "claude-opus-5-5": Model("claude-opus-5-5", "Claude Opus 5.5", "The best notes. About 10 cents for an hour of meeting.",
+    "claude-opus-5-5": Model("claude-opus-5-5", "Claude Opus 5.5", "The best reading and judging. About 5 to 15 cents a match.",
                              4.00, 20.00, 0.20, 5.00, True),
     "claude-sonnet-5-5": Model("claude-sonnet-5-5", "Claude Sonnet 5.5", "Fast and good, about half the price of Opus.",
                                2.00, 10.00, 0.10, 2.50, True),
-    "claude-haiku-5-5": Model("claude-haiku-5-5", "Claude Haiku 5.5", "The quickest and cheapest, with simpler notes.",
+    "claude-haiku-5-5": Model("claude-haiku-5-5", "Claude Haiku 5.5", "The quickest and cheapest, with simpler judgements.",
                               0.10, 0.50, 0.01, 0.125, False),
 }
 DEFAULT_MODEL = "claude-opus-5-5"

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_head %}
+{% block title %}Test Run - Quality Lab - {{ APP_NAME }}{% endblock %}
+{% block content %}
+  {{ page_head('Test Run Details', back=url_for('lab.tests'), back_label='Test Set') }}
+  <p class="doc-facts">
+    <span>Prompt {{ run.prompt_version }}</span>
+    <span>{{ 'Sample (not made by Claude)' if run.sample else 'Practice (no API key)' if run.practice else model.label }}</span>
+    <span>{{ run.created_at|when }}</span>
+    {% if not run.practice and not run.sample %}<span>{{ run.cost_micros|dollars }}</span>{% endif %}
+  </p>
+  {% if run.status in ('queued', 'running') %}
+    <section class="card">
+      <div class="status-box" data-status-url="{{ url_for('lab.test_status', run_id=run.id) }}" role="status">
+        <span class="spinner" aria-hidden="true"></span>
+        <p data-status-words>{{ run.results|length }} of {{ cases|length }} cases done...</p>
+      </div>
+    </section>
+  {% elif run.status == 'failed' %}
+    <p class="form-error">{{ run.error or 'The test run failed.' }}</p>
+  {% endif %}
+  <div class="card table-wrap">
+    <table class="table">
+      <thead><tr><th>Case</th><th class="num">Found</th><th class="num">Must or nice</th><th class="num">Fits</th><th class="num">Quotes on their line</th>
+                 <th class="num">Score</th><th class="num">Tries</th><th>First time</th><th>Passed</th><th class="num">Made up</th><th class="num">Time</th></tr></thead>
+      <tbody>
+        {% for case in cases %}
+          {% set r = by_case.get(case.key) %}
+          <tr>
+            <td><strong>{{ case.title }}</strong>{% if r and r.get('error') %}<span class="example">{{ r.error }}</span>{% endif %}</td>
+            {% if r %}
+              <td class="num">{{ r.get('found')|percent }}</td>
+              <td class="num">{{ r.get('importance')|percent }}</td>
+              <td class="num">{{ r.get('fits')|percent }}</td>
+              <td class="num">{{ r.get('grounding')|percent }}</td>
+              <td class="num">{% if r.get('score') is not none %}<span class="{{ 'ok-text' if r.get('in_band') else 'warn-text' }}">{{ r.score }}</span> <small class="muted">({{ case.band[0] }}-{{ case.band[1] }})</small>{% else %}–{% endif %}</td>
+              <td class="num">{{ r.get('attempts') }}</td>
+              <td>{{ 'Yes' if r.get('first_try') else 'No' }}</td>
+              <td><span class="pill {{ 'pill-ok' if r.get('passed') else 'pill-warn' }}">{{ 'Yes' if r.get('passed') else 'No' }}</span></td>
+              <td class="num">{{ '–' if r.get('made_up') is none else r.made_up }}</td>
+              <td class="num">{{ r.get('seconds')|seconds }}</td>
+            {% else %}
+              <td colspan="10" class="muted">Waiting...</td>
+            {% endif %}
+          </tr>
+        {% endfor %}
+      </tbody>
+      {% if run.summary %}
+        <tfoot>
+          <tr><th>Average</th><td class="num">{{ run.summary.get('found')|percent }}</td><td class="num">{{ run.summary.get('importance')|percent }}</td>
+              <td class="num">{{ run.summary.get('fits')|percent }}</td><td class="num">{{ run.summary.get('grounding')|percent }}</td>
+              <td class="num">{{ run.summary.get('in_band')|percent }} in band</td><td class="num">{{ '%.1f'|format(run.summary.get('attempts') or 0) }}</td>
+              <td>{{ run.summary.get('first_try')|percent }}</td><td>{{ run.summary.get('passed')|percent }}</td>
+              <td class="num">{{ run.summary.get('made_up') }}</td><td class="num">{{ run.summary.get('seconds')|seconds }}</td></tr>
+        </tfoot>
+      {% endif %}
+    </table>
+  </div>
+{% endblock %}

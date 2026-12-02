@@ -297,6 +297,7 @@ table.table { width: 100%; border-collapse: collapse; }
 .table th { font-size: .8125rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
 .table tbody tr:nth-child(even) { background: color-mix(in srgb, var(--surface-2) 45%, transparent); }
 .table td.num, .table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.table td.num { white-space: nowrap; }
 .pill { display: inline-flex; align-items: center; gap: .3rem; font-size: .8125rem; font-weight: 700; padding: .1rem .55rem;
         border-radius: 999px; border: 1px solid var(--rule); background: var(--surface-2); color: var(--ink); white-space: nowrap; }
 .pill-ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
@@ -704,3 +705,42 @@ summary.chip-button::-webkit-details-marker { display: none; }
 .key-list small { display: block; color: var(--muted); }
 .compare-table th, .compare-table td { padding-left: .5rem; padding-right: .5rem; }
 .compare-table td:first-child { overflow-wrap: anywhere; }
+
+/* ---------- Quality Lab (from Sticky Minutes) ---------- */
+.facts { margin: 0 0 .75rem; display: grid; gap: .3rem; }
+.facts > div { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px dashed var(--rule); padding-bottom: .25rem; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; font-weight: 600; text-align: right; }
+.stat-grid { display: grid; gap: 1rem; margin-bottom: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); }
+.stat { display: grid; gap: .15rem; background: var(--surface); border: 1px solid var(--rule); border-top: 5px solid var(--extra-edge);
+        border-radius: var(--radius); padding: .8rem 1rem; box-shadow: var(--shadow); }
+/* Nunito, not Kalam: Kalam's handwritten 1 looks like an I. */
+.stat-number { font-weight: 700; font-size: 1.75rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.stat-label { color: var(--muted); font-size: .875rem; }
+.lab-run { display: grid; gap: 1rem; }
+.lab-run .card + .card { margin-top: 0; }
+.issue-list { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: .5rem; }
+.issue-list li { display: flex; gap: .6rem; align-items: flex-start; }
+.issue-list li > span:last-child { overflow-wrap: anywhere; }
+.ok-line { display: flex; align-items: center; gap: .4rem; color: var(--ok); font-weight: 600; }
+.raw-card summary { cursor: pointer; list-style: revert; }
+.raw-card summary h2 { display: inline; }
+.raw-card pre { margin: 1rem 0 0; max-height: 32rem; overflow: auto; background: var(--surface-2); padding: 1rem; border-radius: var(--radius);
+                font-size: .8125rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.layer-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr)); align-items: start; }
+.layer-grid .card + .card { margin-top: 0; }
+.layer-card { border-top: 5px solid var(--extra-edge); }
+.layer-rules { border-top-color: var(--related-edge); }
+.layer-grounding { border-top-color: var(--missing-edge); }
+.example { display: block; color: var(--muted); font-size: .8125rem; margin-top: .15rem; overflow-wrap: anywhere; }
+.tests-layout { display: grid; gap: 1rem; margin-bottom: 1rem; align-items: start; }
+.tests-layout .card + .card { margin-top: 0; }
+@media (min-width: 64rem) { .tests-layout { grid-template-columns: 3fr 2fr; } }
+.tests-layout select { max-width: none; }
+.case-list { margin: 0; padding-left: 1.1rem; display: grid; gap: .35rem; }
+.case-list span { display: block; }
+meter { width: 4rem; height: .6rem; vertical-align: middle; }
+.admin-layout { display: grid; gap: 1rem; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr)); }
+.admin-layout .card + .card { margin-top: 0; }
+.ok-text { color: var(--ok); font-weight: 700; }
+.warn-text { color: var(--warn); font-weight: 700; }
