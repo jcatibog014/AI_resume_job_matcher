@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% set c = draft.content or {} %}
+{% set contact = draft.contact or {} %}
+{% block title %}{{ contact.get('name') or 'Resume' }} - {{ draft.target_title }}{% endblock %}
+{% block body_class %}print-page{% endblock %}
+{% block layout %}
+  <div class="print-bar no-print">
+    <a href="{{ url_for('builder.show', draft_id=draft.id) }}">&larr; Back to the draft</a>
+    <button class="button" type="button" data-print hidden>{{ icon('file') }} Print or save as PDF</button>
+    <span class="muted small no-js-only">Use your browser's Print, and choose "Save as PDF".</span>
+  </div>
+  <main class="resume-paper" id="main">
+    <header>
+      <h1>{{ contact.get('name') or 'Your Name' }}</h1>
+      {% set line = [contact.get('email'), contact.get('phone'), contact.get('place'), contact.get('link')]|select|join('  |  ') %}
+      {% if line %}<p class="paper-contact">{{ line }}</p>{% endif %}
+      {% if c.headline %}<p class="paper-headline">{{ c.headline }}</p>{% endif %}
+    </header>
+    {% if c.summary %}<section><h2>Summary</h2><p>{{ c.summary }}</p></section>{% endif %}
+    {% if c.experience %}
+      <section><h2>Experience</h2>
+        {% for role in c.experience %}
+          <div class="paper-role">
+            <p class="paper-role-head"><span><strong>{{ role.title }}</strong>{% if role.organization %}, {{ role.organization }}{% endif %}</span><span class="paper-dates">{{ month_words(role.start) }} - {{ month_words(role.end) }}</span></p>
+            <ul>{% for b in role.bullets %}<li>{{ b.text }}</li>{% endfor %}</ul>
+          </div>
+        {% endfor %}
+      </section>
+    {% endif %}
+    {% if c.education %}<section><h2>Education</h2>{% for e in c.education %}<p>{{ e.degree }}{% if e.school %}, {{ e.school }}{% endif %}{% if e.year %}, {{ e.year }}{% endif %}</p>{% endfor %}</section>{% endif %}
+    {% if c.certifications %}<section><h2>Certifications</h2><ul>{% for item in c.certifications %}<li>{{ item }}</li>{% endfor %}</ul></section>{% endif %}
+    {% if c.projects %}
+      <section><h2>Projects</h2>
+        {% for project in c.projects %}<div class="paper-role"><p class="paper-role-head"><strong>{{ project.name }}</strong></p><ul>{% for b in project.bullets %}<li>{{ b.text }}</li>{% endfor %}</ul></div>{% endfor %}
+      </section>
+    {% endif %}
+    {% if c.skills %}<section><h2>Skills</h2><p>{{ c.skills|join(', ') }}</p></section>{% endif %}
+    {% if c.languages %}<section><h2>Languages</h2><p>{{ c.languages|join(', ') }}</p></section>{% endif %}
+  </main>
+{% endblock %}

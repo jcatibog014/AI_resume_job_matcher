@@ -337,8 +337,65 @@ def fill(s, me, moment):
     advice._work(s, app, first, client())
     s.commit()
 
+    _builder_drafts(s, app, me, resumes, jobs, moment)
     _api_key(s, me, moment)
     _lab_runs(s, me, moment)
+    s.commit()
+
+
+def _builder_drafts(s, app, me, resumes, jobs, moment):
+    """Two Resume Builder drafts. The first improves the data resume for the Hatid Logistics BI job: Bea answers
+    its question about attention to detail (and says she has no logistics work), it is written again with her
+    answer, saved as a new resume and matched, so the page shows the score before and after. The second is
+    created from scratch for a job title."""
+    from . import builder
+    from .models import Draft
+
+    first = Draft(user_id=me.id, mode="improve", resume_id=resumes[0].id, job_id=jobs[1].id, target_title=jobs[1].title,
+                  sample=True, created_at=moment - timedelta(hours=20), updated_at=moment)
+    s.add(first)
+    s.flush()
+    for round_ in (1, 2):
+        first.source, first.status = builder.build_source(s, first), "queued"
+        builder._work(s, app, first, client())
+        if round_ == 1:
+            answers = {"Attention to Detail": ("answered", "Attention to detail is part of my work: at Lakbay Travel I "
+                                                           "checked every booking in the tracker against the receipts "
+                                                           "before the end of each week."),
+                       "Logistics": ("no", None)}
+            # New dicts in a new list: SQLAlchemy only saves a JSON column when it gets a new value.
+            first.questions = [dict(q, status=answers[q["skill"]][0], answer=answers[q["skill"]][1])
+                               if q["skill"] in answers else dict(q) for q in first.questions]
+    first.contact = {"name": "Bea Santos", "email": "bea.santos@example.com", "place": "Pasig City"}
+    saved = builder.save_document(s, me, first, moment)
+    run = runs.new_run(s, app, me, "read", moment, document_id=saved.id, sample=True)
+    extract.read(s, app, run, client())  # sample documents count as read, so read this one on purpose
+    for resume, field in ((resumes[0], "before_match_id"), (saved, "after_match_id")):
+        found = match.find(s, me, resume.id, jobs[1].id)
+        if found is None:
+            found = Match(user_id=me.id, resume_id=resume.id, job_id=jobs[1].id, status="queued", sample=True,
+                          created_at=moment)
+            s.add(found)
+            s.flush()
+            match._work(s, app, found, client())
+        setattr(first, field, found.id)
+    s.commit()
+
+    second = Draft(user_id=me.id, mode="create", target_title="Operations Coordinator", sample=True,
+                   created_at=moment - timedelta(hours=3), updated_at=moment, answers={
+                       "about": ["Organized person who keeps bookings, records and schedules in order."],
+                       "work": [{"title": "Operations Assistant", "organization": "Lakbay Travel", "start": "2022-06",
+                                 "end": "2024-02", "duties": ["Kept the bookings tracker in Excel",
+                                                              "Answered customer emails and chat messages during peak season",
+                                                              "Trained two new assistants on the bookings tracker"]}],
+                       "education": [{"degree": "BS Statistics", "school": "Polytechnic University of the Philippines",
+                                      "year": "2022"}],
+                       "projects": [], "skills": "Excel, Google Sheets, customer service",
+                       "certifications": [], "languages": "English, Filipino"})
+    s.add(second)
+    s.flush()
+    second.source, second.status = builder.build_source(s, second), "queued"
+    builder._work(s, app, second, client())
     s.commit()
 
 

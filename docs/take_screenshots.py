@@ -95,6 +95,18 @@ def main():
         page.locator(".piece:has-text('Your word')").first.scroll_into_view_if_needed()
         shot(page, "your-word")
 
+        go(page, "/builder")
+        shot(page, "builder")
+        page.click(".draft-list a:has-text('Junior BI Analyst')")
+        page.wait_for_load_state("networkidle")
+        close_toasts(page)
+        shot(page, "draft", full=True)
+        page.goto(page.url.split("#")[0] + "/print")
+        page.wait_for_load_state("networkidle")
+        shot(page, "draft-print", full=True)
+        go(page, "/builder/create")
+        shot(page, "builder-create")
+
         go(page, "/jobs/compare")
         shot(page, "compare", full=True)
         go(page, "/find")

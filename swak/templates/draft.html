@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_head, csrf, field, textarea %}
+{% from "_icons.html" import icon %}
+{% from "_score.html" import score_tag, gauge %}
+{% set c = draft.content or {} %}
+{% block title %}{{ draft.target_title }} Resume - {{ APP_NAME }}{% endblock %}
+
+{# Where a bullet came from: its source lines, or "your words" after the person changed it. #}
+{% macro bullet_source(bullet) %}
+  {% if bullet.edited %}<span class="bullet-source mine">{{ icon('pencil', 12) }} Your words</span>
+  {% elif bullet.sources %}
+    <details class="bullet-source">
+      <summary>{{ 'Reworded from' if bullet.changed else 'Your own words, from' }} line {{ bullet.sources|join(', ') }}</summary>
+      {% for n in bullet.sources %}{% if source.get(n) %}<p><span class="muted">{{ n }} ({{ source[n][0] }})</span> {{ source[n][1] }}</p>{% endif %}{% endfor %}
+    </details>
+  {% endif %}
+  {% if bullet.flag %}<span class="piece-flag">Check this: {{ bullet.flag }}</span>{% endif %}
+{% endmacro %}
+
+{% block content %}
+  {% call page_head(draft.target_title ~ ' Resume', back=url_for('builder.index'), back_label='Resume Builder') %}{% endcall %}
+  <p class="doc-facts">
+    <span>{{ icon('sparkle') }} {{ mode_words[draft.mode] }}</span>
+    {% if draft.mode == 'improve' and draft.resume_id %}<span>{{ icon('resume') }} <a href="{{ url_for('resumes.show', document_id=draft.resume_id) }}">The original resume</a></span>{% endif %}
+    {% if draft.job_id %}<span>{{ icon('job') }} <a href="{{ url_for('jobs.show', document_id=draft.job_id) }}">The job post</a></span>{% endif %}
+    {% if draft.sample %}<span class="pill">Sample</span>{% endif %}
+  </p>
+
+  {% if busy %}
+    <div class="card"><div class="status-box" data-status-url="{{ url_for('builder.status', draft_id=draft.id) }}" role="status">
+      <span class="spinner" aria-hidden="true"></span>
+      <p data-status-words>{{ 'Practice mode is putting your resume together' if practice else model_label ~ ' is writing your resume' }}. This takes about a minute.</p>
+      <p class="muted no-js-only">Reload the page to see when it is done.</p>
+    </div></div>
+  {% elif draft.status == 'failed' and draft.error %}
+    <div class="card row-between">
+      <p class="form-error" role="alert">{{ draft.error }}</p>
+      <form method="post" action="{{ url_for('builder.again', draft_id=draft.id) }}">{{ csrf() }}<button class="button" type="submit">{{ icon('retry') }} Try again</button></form>
+    </div>
+  {% endif %}
+
+  {% if c %}
+  <div class="match-layout draft-layout">
+    <div class="match-main">
+      {% if draft.questions %}
+        <section class="card questions-card" id="questions">
+          <h2>Questions About the Job's Skills</h2>
+          <p class="muted">The job asks for these, but {{ 'your resume' if draft.mode == 'improve' else 'your answers' }} don't show them. If you have one, tell how you used it: your answer becomes a fact Claude can use when it writes again. Nothing is added that you didn't say.</p>
+          <form method="post" action="{{ url_for('builder.questions', draft_id=draft.id) }}" class="stack">
+            {{ csrf() }}
+            {% for q in draft.questions %}
+              <div class="question q-{{ q.status }}">
+                <label class="field">
+                  <span class="field-label">{{ q.skill }}{% if q.status == 'answered' %} <span class="pill pill-ok">Answered</span>{% elif q.status == 'no' %} <span class="pill">You don't have it</span>{% endif %}</span>
+                  <span class="field-note">{{ q.question }}</span>
+                  <textarea name="q-{{ loop.index0 }}-answer" rows="2" maxlength="400">{{ q.answer or '' }}</textarea>
+                </label>
+                <label class="check"><input type="checkbox" name="q-{{ loop.index0 }}-none" value="1"{% if q.status == 'no' %} checked{% endif %}> I don't have this</label>
+              </div>
+            {% endfor %}
+            <div class="form-actions">
+              <button class="button button-quiet" type="submit" name="then" value="save">Save answers</button>
+              {% if not draft.sample %}<button class="button" type="submit" name="then" value="write" data-confirm-button="Write the resume again with your answers? Changes you made below are replaced.">{{ icon('sparkle') }} Write again with my answers</button>{% endif %}
+            </div>
+          </form>
+        </section>
+      {% endif %}
+
+      <form method="post" action="{{ url_for('builder.edit', draft_id=draft.id) }}" class="card stack resume-edit" id="resume">
+        {{ csrf() }}
+        <div class="row-between card-head">
+          <h2>Your Resume</h2>
+          {% if flags %}<span class="flag-words">{{ icon('flag', 14) }} {{ plural(flags, 'part') }} to check</span>{% endif %}
+        </div>
+        <p class="muted small">Change anything: it is your resume. Each bullet shows the line it came from; a bullet you change says "Your words". Empty a bullet to remove it.</p>
+        {{ field('headline', 'Headline', c.headline, attrs='maxlength="120"') }}
+        <label class="field"><span class="field-label">Summary</span>
+          <textarea name="summary" rows="4" maxlength="600">{{ c.summary }}</textarea>
+          {% if c.summary_flag %}<span class="piece-flag">Check this: {{ c.summary_flag }}</span>{% endif %}
+        </label>
+
+        <h3 class="edit-section">Experience</h3>
+        {% for role in c.experience %}
+          {% set i = loop.index0 %}
+          <fieldset class="slot role-edit">
+            <legend>{{ role.title }} <span class="hint">{{ draft_month(role.start) }} - {{ draft_month(role.end) }}</span></legend>
+            <div class="two-fields">
+              {{ field('role-' ~ i ~ '-title', 'Job title', role.title, attrs='maxlength="100"') }}
+              {{ field('role-' ~ i ~ '-organization', 'Company', role.organization, attrs='maxlength="100"') }}
+            </div>
+            {% if role.flag %}<p class="piece-flag">Check this: {{ role.flag }}</p>{% endif %}
+            <ul class="bullet-edit">
+              {% for b in role.bullets %}
+                <li{% if b.flag %} class="is-flagged"{% endif %}>
+                  <textarea class="bullet-text" name="role-{{ i }}-bullet-{{ loop.index0 }}" rows="2" maxlength="240" aria-label="Bullet {{ loop.index }} for {{ role.title }}">{{ b.text }}</textarea>
+                  {{ bullet_source(b) }}
+                </li>
+              {% endfor %}
+              <li><textarea class="bullet-text" name="role-{{ i }}-bullet-new" rows="1" maxlength="240" placeholder="Add a bullet (optional)" aria-label="A new bullet for {{ role.title }}"></textarea></li>
+            </ul>
+          </fieldset>
+        {% else %}
+          <p class="muted">No jobs yet.</p>
+        {% endfor %}
+
+        {% if c.projects %}
+          <h3 class="edit-section">Projects</h3>
+          {% for project in c.projects %}
+            {% set i = loop.index0 %}
+            <fieldset class="slot"><legend>{{ project.name }}</legend>
+              <ul class="bullet-edit">
+                {% for b in project.bullets %}
+                  <li{% if b.flag %} class="is-flagged"{% endif %}><textarea class="bullet-text" name="project-{{ i }}-bullet-{{ loop.index0 }}" rows="2" maxlength="240" aria-label="Bullet {{ loop.index }} for {{ project.name }}">{{ b.text }}</textarea>{{ bullet_source(b) }}</li>
+                {% endfor %}
+                <li><textarea class="bullet-text" name="project-{{ i }}-bullet-new" rows="1" maxlength="240" placeholder="Add a bullet (optional)" aria-label="A new bullet for {{ project.name }}"></textarea></li>
+              </ul>
+            </fieldset>
+          {% endfor %}
+        {% endif %}
+
+        {% if c.education %}
+          <h3 class="edit-section">Education</h3>
+          <ul class="plain-list">{% for e in c.education %}<li>{{ e.degree }}{% if e.school %}, {{ e.school }}{% endif %}{% if e.year %}, {{ e.year }}{% endif %}{% if e.flag %} <span class="piece-flag">Check this: {{ e.flag }}</span>{% endif %}</li>{% endfor %}</ul>
+        {% endif %}
+        {{ textarea('skills', 'Skills', c.skills|join(', '), hint="Separated by commas; the job's skills first", attrs='rows="2" maxlength="800"') }}
+        <div class="two-fields">
+          {{ textarea('certifications', 'Certificates', c.certifications|join('\n'), hint='One per line', attrs='rows="2" maxlength="800"') }}
+          {{ textarea('languages', 'Languages', c.languages|join('\n'), hint='One per line', attrs='rows="2" maxlength="400"') }}
+        </div>
+        <div class="form-actions"><button class="button" type="submit" data-watch-changes>Save changes</button></div>
+      </form>
+    </div>
+
+    <aside class="match-side">
+      <section class="card score-compare" id="score">
+        <h2>Before and After</h2>
+        {% if after %}
+          {% if scoring %}
+            <div class="status-box" data-status-url="{{ url_for('builder.status', draft_id=draft.id) }}" role="status">
+              <span class="spinner" aria-hidden="true"></span><p data-status-words>Matching both resumes with the job...</p>
+            </div>
+          {% else %}
+            <div class="before-after">
+              <div><span class="label">Before</span>
+                {% if before and before.score is not none %}<a href="{{ url_for('matches.show', match_id=before.id) }}" class="big-score">{{ before.score }}</a>{% else %}<span class="big-score muted">-</span>{% endif %}</div>
+              <span class="ba-arrow" aria-hidden="true">{{ icon('arrow', 22) }}</span>
+              <div><span class="label">After</span>
+                {% if after.score is not none %}<a href="{{ url_for('matches.show', match_id=after.id) }}" class="big-score">{{ after.score }}</a>{% else %}<span class="big-score muted">-</span>{% endif %}</div>
+            </div>
+            {% if after.score is not none %}{{ gauge(after.score) }}{% endif %}
+            {% if before and before.score is not none and after.score is not none %}
+              <p>{% if after.score > before.score %}<strong class="ok-text">{{ after.score - before.score }} points better.</strong>{% elif after.score == before.score %}The same score.{% else %}<strong class="warn-text">{{ before.score - after.score }} points lower.</strong>{% endif %}
+                Open the matches to see which skills moved.</p>
+            {% endif %}
+          {% endif %}
+        {% elif draft.saved_resume_id %}
+          <p class="muted">Saved as <a href="{{ url_for('resumes.show', document_id=draft.saved_resume_id) }}">a new resume</a>. Aim a draft at a saved job to see the score before and after.</p>
+        {% elif draft.job_id %}
+          <p class="muted">Save the draft as a new resume, and Swak matches it{{ ' and your original' if draft.mode == 'improve' else '' }} with the job, so you see the score before and after.</p>
+        {% else %}
+          <p class="muted">This draft aims at a job title, not a saved job, so there is no score. Save it as a new resume, then match it with any job.</p>
+        {% endif %}
+        {% if not draft.saved_resume_id %}
+          <form method="post" action="{{ url_for('builder.save', draft_id=draft.id) }}">{{ csrf() }}
+            <button class="button button-block" type="submit">{{ icon('resume') }} {{ 'Save as a new resume and match' if draft.job_id else 'Save as a new resume' }}</button></form>
+        {% else %}
+          <a class="button button-quiet button-block" href="{{ url_for('resumes.show', document_id=draft.saved_resume_id) }}">{{ icon('resume') }} Open the saved resume</a>
+        {% endif %}
+      </section>
+
+      <section class="card" id="download">
+        <h2>Download</h2>
+        <div class="download-row">
+          <a class="button button-quiet" href="{{ url_for('builder.word', draft_id=draft.id) }}">{{ icon('download') }} Word</a>
+          <a class="button button-quiet" href="{{ url_for('builder.print_page', draft_id=draft.id) }}" target="_blank" rel="noopener">{{ icon('file') }} PDF<span class="visually-hidden"> (opens a print page in a new tab)</span></a>
+        </div>
+        <details class="fold"{% if not draft.contact %} open{% endif %}>
+          <summary class="link-button">Your name and contact details</summary>
+          <form method="post" action="{{ url_for('builder.contact', draft_id=draft.id) }}" class="stack fold-body">
+            {{ csrf() }}
+            <p class="privacy-note">{{ icon('eye-off') }} <span>Only for the downloads. Never sent to Claude.</span></p>
+            {% for key, label, limit in contact_fields %}{{ field(key, label, (draft.contact or {}).get(key), attrs='maxlength="' ~ limit ~ '"') }}{% endfor %}
+            <div class="form-actions"><button class="button button-quiet" type="submit" data-watch-changes>Save</button></div>
+          </form>
+        </details>
+      </section>
+
+      <section class="card">
+        <h2>More</h2>
+        {% if not draft.sample and not busy %}
+          <form method="post" action="{{ url_for('builder.again', draft_id=draft.id) }}" data-confirm="Write the resume again? Changes you made are replaced.">
+            {{ csrf() }}<button class="button button-quiet button-block" type="submit">{{ icon('retry') }} Write again</button></form>
+        {% endif %}
+        <form method="post" action="{{ url_for('builder.delete', draft_id=draft.id) }}" class="delete-row" data-confirm="Delete this draft? A resume saved from it stays in Resumes.">
+          {{ csrf() }}<button class="link-button danger" type="submit">Delete this draft</button></form>
+      </section>
+    </aside>
+  </div>
+  {% endif %}
+{% endblock %}

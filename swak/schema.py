@@ -206,6 +206,87 @@ class GapAdvice(BaseModel):
     tips: list[GapTip] = Field(max_length=20, description="One per listed skill, in the same order.")
 
 
+# ---------- Building a resume ----------
+
+Sources = Annotated[list[Annotated[int, Field(ge=1)]], Field(min_length=1, max_length=3, description=(
+    "The numbers of the SOURCE lines this is based on (1 to 3). Every fact in it must be on those lines."))]
+
+
+class DraftBullet(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    text: str = Field(min_length=1, max_length=240, description=(
+        "One resume bullet, starting with a verb: what the person did and, if the source says it, the result."))
+    sources: Sources
+
+    _clean = field_validator("text")(_not_blank)
+
+
+class DraftRole(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    title: str = Field(min_length=1, max_length=100, description="The job title exactly as the source writes it.")
+    organization: str | None = Field(max_length=100, description="The employer as the source writes it, or null.")
+    start: str = Field(description="When it started, YYYY-MM, from the source.")
+    end: str | None = Field(description="When it ended, YYYY-MM, or null for a current job.")
+    sources: Sources
+    bullets: list[DraftBullet] = Field(min_length=1, max_length=6, description="2 to 5 bullets, the most relevant first.")
+
+    _clean = field_validator("title")(_not_blank)
+
+    @field_validator("start", "end")
+    @classmethod
+    def is_a_month(cls, value):
+        if value is not None and not MONTH.match(value):
+            raise ValueError("must be a month written as YYYY-MM, like 2023-01")
+        return value
+
+    @model_validator(mode="after")
+    def starts_before_it_ends(self):
+        if self.end is not None and self.end < self.start:
+            raise ValueError(f"ends ({self.end}) before it starts ({self.start})")
+        return self
+
+
+class DraftSchool(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    degree: str = Field(min_length=1, max_length=120, description="The degree or course as the source writes it.")
+    school: str | None = Field(max_length=120)
+    year: int | None = Field(ge=1950, le=2100)
+    sources: Sources
+
+
+class DraftProject(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: str = Field(min_length=1, max_length=100, description="The project's name as the source writes it.")
+    bullets: list[DraftBullet] = Field(min_length=1, max_length=4)
+
+
+class GapQuestion(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    skill: str = Field(min_length=1, max_length=NAME_MAX, description="A skill the target job asks for that the source doesn't show.")
+    question: str = Field(min_length=1, max_length=200, description=(
+        "One friendly question to the person, asking if they have it and how they used it."))
+
+
+class ResumeDraft(BaseModel):
+    """A resume written ONLY from the source lines, aimed at the target position."""
+    model_config = ConfigDict(extra="forbid")
+
+    headline: str = Field(min_length=1, max_length=120, description="The person's target title and level, like 'Data Analyst'.")
+    summary: str = Field(min_length=1, max_length=600, description="2 or 3 sentences for the target job, using only facts from the source.")
+    summary_sources: Annotated[list[Annotated[int, Field(ge=1)]], Field(min_length=1, max_length=6)]
+    skills: list[Annotated[str, Field(min_length=1, max_length=NAME_MAX)]] = Field(max_length=20, description=(
+        "Skills the source shows, the ones the target job asks for first."))
+    experience: list[DraftRole] = Field(max_length=8, description="Every job in the source, newest first.")
+    education: list[DraftSchool] = Field(max_length=4)
+    certifications: list[Annotated[str, Field(min_length=1, max_length=120)]] = Field(max_length=6)
+    projects: list[DraftProject] = Field(max_length=4)
+    languages: list[Annotated[str, Field(min_length=1, max_length=40)]] = Field(max_length=6)
+    questions: list[GapQuestion] = Field(max_length=6, description=(
+        "Questions about the target job's important skills that the source doesn't show (none if it shows them all)."))
+
+    _clean = field_validator("headline", "summary")(_not_blank)
+
+
 # ---------- Checking an answer ----------
 
 @dataclass

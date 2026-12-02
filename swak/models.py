@@ -137,9 +137,10 @@ class Run(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
-    kind: Mapped[str] = mapped_column(String(10))       # read, judge, advice
+    kind: Mapped[str] = mapped_column(String(10))       # read, judge, advice, build
     document_id: Mapped[int | None] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"), index=True)
     match_id: Mapped[int | None] = mapped_column(ForeignKey("matches.id", ondelete="CASCADE"), index=True)
+    draft_id: Mapped[int | None] = mapped_column(ForeignKey("drafts.id", ondelete="CASCADE"), index=True)
     # queued -> running -> done | needs_review | failed
     status: Mapped[str] = mapped_column(String(20), default="queued", server_default="queued")
     model: Mapped[str] = mapped_column(String(40))                 # the model asked for
@@ -335,3 +336,38 @@ class EvalRun(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     started_at: Mapped[datetime | None] = mapped_column(DateTime)
     finished_at: Mapped[datetime | None] = mapped_column(DateTime)
+
+
+class Draft(Base):
+    """A resume the Resume Builder writes (builder.py): improved from one of the person's resumes, or created
+    from their answers, aimed at a saved job or a job title. It keeps a copy of the lines it was written from
+    (`source`), so every bullet can show the line it came from, even if the resume changes later."""
+    __tablename__ = "drafts"
+    __table_args__ = {"sqlite_autoincrement": True}
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    mode: Mapped[str] = mapped_column(String(10))  # improve or create
+    resume_id: Mapped[int | None] = mapped_column(ForeignKey("documents.id", ondelete="SET NULL"), index=True)
+    job_id: Mapped[int | None] = mapped_column(ForeignKey("documents.id", ondelete="SET NULL"), index=True)
+    target_title: Mapped[str] = mapped_column(String(160))
+    # The create form's answers: {"about", "work": [...], "education": [...], "skills", ...}
+    answers: Mapped[dict] = mapped_column(JSON, default=dict, server_default="{}")
+    # The numbered lines the resume is written from: [[n, section, text], ...] (answers to questions included)
+    source: Mapped[list] = mapped_column(JSON, default=list, server_default="[]")
+    # Questions about the job's skills the source doesn't show: [{"skill", "question", "answer", "status"}]
+    questions: Mapped[list] = mapped_column(JSON, default=list, server_default="[]")
+    # The resume itself (builder.py says its shape). Empty until Claude has written it.
+    content: Mapped[dict] = mapped_column(JSON, default=dict, server_default="{}")
+    # Contact details for the downloads only: typed by the person, never sent to Claude.
+    contact: Mapped[dict] = mapped_column(JSON, default=dict, server_default="{}")
+    # new -> queued -> running -> ready | needs_review | failed
+    status: Mapped[str] = mapped_column(String(20), default="new", server_default="new")
+    error: Mapped[str | None] = mapped_column(Text)
+    # Save as a new resume: the resume it became, and the matches for the score before and after.
+    saved_resume_id: Mapped[int | None] = mapped_column(ForeignKey("documents.id", ondelete="SET NULL"), index=True)
+    before_match_id: Mapped[int | None] = mapped_column(ForeignKey("matches.id", ondelete="SET NULL"), index=True)
+    after_match_id: Mapped[int | None] = mapped_column(ForeignKey("matches.id", ondelete="SET NULL"), index=True)
+    sample: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)

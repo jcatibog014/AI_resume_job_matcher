@@ -1,0 +1,6 @@
+{% from "_icons.html" import icon %}
+<section class="card">
+  <h2>Improve for This Job</h2>
+  <p class="muted">The Resume Builder rewrites this resume for this job, using only your facts, and asks about the missing skills.</p>
+  <a class="button button-quiet button-block" href="{{ url_for('builder.improve', resume=match.resume_id, job=match.job_id) }}">{{ icon('sparkle') }} Improve my resume</a>
+</section>
