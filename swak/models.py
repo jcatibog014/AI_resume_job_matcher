@@ -242,6 +242,11 @@ class Match(Base):
     # The score (0-100) and how it was worked out, by CODE (match.score): {"rows": [...], "earned": ..., ...}
     score: Mapped[int | None] = mapped_column(Integer)
     breakdown: Mapped[dict] = mapped_column(JSON, default=dict, server_default="{}")
+    # Close the Gaps (advice.py): none -> queued -> running -> ready | needs_review | failed, and the tips.
+    advice_status: Mapped[str] = mapped_column(String(20), default="none", server_default="none")
+    advice: Mapped[list] = mapped_column(JSON, default=list, server_default="[]")
+    advice_error: Mapped[str | None] = mapped_column(Text)
+    advice_at: Mapped[datetime | None] = mapped_column(DateTime)
     # How the score changed: [{"at": "2026-12-01T09:00:00", "score": 70, "what": "Matched"}, ...] (review.py)
     history: Mapped[list] = mapped_column(JSON, default=list, server_default="[]")
     # The demo's sample matches: judged for the demo, not by Claude.

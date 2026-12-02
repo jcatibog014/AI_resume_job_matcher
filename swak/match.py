@@ -292,6 +292,7 @@ def start(s, app, user, resume, job, moment):
         match = Match(user_id=user.id, resume_id=resume.id, job_id=job.id)
         s.add(match)
     match.status, match.step, match.error, match.sample = "queued", "Waiting to start", None, False
+    match.advice, match.advice_status, match.advice_error = [], "none", None  # new fits: new gaps
     match.created_at, match.finished_at = moment, None
     s.flush()
     return match

@@ -1,0 +1,56 @@
+{% from "_macros.html" import csrf %}
+{% from "_icons.html" import icon %}
+{% set advice_busy = match.advice_status in ('queued', 'running') %}
+{% if gaps or match.advice %}
+<section class="card gaps-card" id="gaps" aria-labelledby="gaps-heading">
+  <div class="row-between card-head">
+    <h2 id="gaps-heading">Close the Gaps</h2>
+    {% if not advice_busy and not match.sample and gaps %}
+      <form method="post" action="{{ url_for('advice.start', match_id=match.id) }}"
+            {% if match.advice %}data-confirm="Write the advice again? The tips below are replaced."{% endif %}>
+        {{ csrf() }}<button class="button{% if match.advice %} button-quiet{% endif %}" type="submit">{{ icon('sparkle') }} {{ 'Write it again' if match.advice else 'Get advice' }}</button>
+      </form>
+    {% endif %}
+  </div>
+  {% if advice_busy %}
+    <div class="status-box" data-status-url="{{ url_for('advice.status', match_id=match.id) }}" role="status">
+      <span class="spinner" aria-hidden="true"></span><p data-status-words>Writing the advice...</p>
+      <p class="muted no-js-only">Reload the page to see when it is done.</p>
+    </div>
+  {% elif match.advice_status == 'failed' and match.advice_error %}
+    <p class="form-error" role="alert">{{ match.advice_error }}</p>
+  {% endif %}
+
+  {% if match.advice %}
+    <ul class="tips">
+      {% for tip in match.advice %}
+        <li class="tip tip-{{ tip.kind }}{% if tip.flag %} is-flagged{% endif %}">
+          <div class="tip-head">
+            <h3>{{ tip.skill }}</h3>
+            <span class="tip-kind">{{ 'Show it' if tip.kind == 'show' else 'Learn it' }}</span>
+            {% if tip.time_needed %}<span class="tip-time">{{ icon('clock', 14) }} {{ tip.time_needed }}</span>{% endif %}
+          </div>
+          {% if tip.kind == 'show' %}
+            <p class="tip-label">Your line {{ tip.rewrite_line }} now</p>
+            <p class="tip-before">{{ tip.original }}</p>
+            <p class="tip-label">Could say</p>
+            <p class="tip-after">{{ tip.rewrite }}</p>
+            <p class="tip-note">{{ icon('info', 14) }} Only use this if it is true.</p>
+          {% else %}
+            <ol class="tip-steps">{% for step in tip.steps %}<li>{{ step }}</li>{% endfor %}</ol>
+            {% if tip.project %}<p><strong>Show it with:</strong> {{ tip.project }}</p>{% endif %}
+          {% endif %}
+          {% if tip.resources %}
+            <p class="tip-links">{% for r in tip.resources %}<a href="{{ r.url }}" target="_blank" rel="noopener noreferrer">{{ icon('external', 14) }} {{ r.name }}<span class="visually-hidden"> (opens in a new tab)</span></a>{% endfor %}</p>
+          {% endif %}
+          {% if tip.flag %}<p class="piece-flag">Check this: {{ tip.flag }}</p>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+    <p class="muted small">{% if match.sample %}Sample advice, written for the demo.{% else %}Written {{ match.advice_at|ago }}. Links are only kept from a short list of official and free learning sites.{% endif %}</p>
+  {% elif not advice_busy %}
+    <p class="muted">For each of the {{ plural(gaps|length, 'missing or related skill', 'missing or related skills') }}, a tip: how to show it if your resume hides it, or how to learn it if you don't have it yet.
+      {% if advice_practice %}Practice mode writes simple tips for free.{% else %}About {{ advice_estimate|dollars }} with {{ advice_model }}.{% if advice_turns_left is not none %} Claude turns left today: {{ advice_turns_left }}.{% endif %}{% endif %}</p>
+  {% endif %}
+</section>
+{% endif %}

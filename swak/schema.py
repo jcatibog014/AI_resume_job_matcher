@@ -173,6 +173,39 @@ class MatchJudgement(BaseModel):
     judgements: list[Judgement] = Field(max_length=40, description="One per listed skill, in the same order.")
 
 
+# ---------- Closing the gaps ----------
+
+class Resource(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: str = Field(min_length=1, max_length=80, description="The page's name, like 'SQLBolt lessons'.")
+    url: str = Field(min_length=8, max_length=300, description="Its full https:// address. Only sites from the allowed list.")
+
+
+class GapTip(BaseModel):
+    """What to do about one missing or related skill."""
+    model_config = ConfigDict(extra="forbid")
+    skill: str = Field(min_length=1, max_length=NAME_MAX, description="The skill's name exactly as it is listed to you.")
+    kind: Literal["show", "learn"] = Field(description=(
+        "show = the resume may already hide this skill: suggest a better wording of one of its lines; "
+        "learn = the person needs to build it: give steps."))
+    rewrite_line: int | None = Field(description="show: the number of the RESUME line to reword. learn: null.")
+    rewrite: str | None = Field(max_length=300, description=(
+        "show: that line reworded so the skill can be seen, using ONLY facts already in the resume. learn: null."))
+    steps: list[Annotated[str, Field(min_length=1, max_length=200)]] = Field(max_length=4, description=(
+        "learn: 1 to 4 short, concrete steps, in order. show: an empty list."))
+    project: str | None = Field(max_length=240, description="learn: one small project that would prove the skill on a resume, or null.")
+    time_needed: str | None = Field(max_length=60, description="learn: about how long, like 'about 2 weeks of evenings', or null.")
+    resources: list[Resource] = Field(max_length=2, description="0 to 2 free places to learn it, only from the allowed sites.")
+
+    _clean = field_validator("skill")(_not_blank)
+
+
+class GapAdvice(BaseModel):
+    """Claude's advice for every gap in one match."""
+    model_config = ConfigDict(extra="forbid")
+    tips: list[GapTip] = Field(max_length=20, description="One per listed skill, in the same order.")
+
+
 # ---------- Checking an answer ----------
 
 @dataclass
