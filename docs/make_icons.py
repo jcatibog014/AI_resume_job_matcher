@@ -1,11 +1,12 @@
-"""Draw the app's PNG icons from swak/static/icons/logo.svg (the green jigsaw piece).
+"""Draw the app's PNG icons from swak/static/icons/logo.svg (the owner's logo, docs/logo/).
+The logo is wide, so in each square icon it fills the width and sits in the middle.
 
 Playwright isn't in this project's .venv; borrow the one in expense_tracker:
 
     ..\\expense_tracker\\.venv\\Scripts\\python docs\\make_icons.py
 
-- icon-32.png, icon-192.png, icon-512.png: the piece on a see-through background (browser tabs, Android)
-- apple-touch-icon.png (180): the piece on the cream board colour, because an iPhone fills
+- icon-32.png, icon-192.png, icon-512.png: the logo on a see-through background (browser tabs, Android)
+- apple-touch-icon.png (180): the logo on the cream board colour, because an iPhone fills
   a see-through background with black
 """
 from pathlib import Path
