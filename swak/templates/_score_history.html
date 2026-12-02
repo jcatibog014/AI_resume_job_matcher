@@ -1,0 +1,10 @@
+{% if match.history|length > 1 %}
+<section class="card" id="history">
+  <h2>Score History</h2>
+  <ol class="history-list">
+    {% for entry in match.history|reverse %}
+      <li><span class="history-score">{{ entry.score if entry.score is not none else '-' }}</span><span>{{ entry.what }}</span></li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}

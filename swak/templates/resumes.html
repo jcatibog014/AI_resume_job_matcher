@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_head, empty %}
+{% from "_icons.html" import icon %}
+{% block title %}Resumes - {{ APP_NAME }}{% endblock %}
+{% block content %}
+  {% call page_head('Resumes') %}
+    <a class="button" href="{{ url_for('resumes.new') }}">{{ icon('plus') }} Add a resume</a>
+  {% endcall %}
+  {% if items %}
+    <ul class="doc-grid">
+      {% for doc in items %}
+        <li class="doc-card">
+          <a href="{{ url_for('resumes.show', document_id=doc.id) }}">
+            <span class="doc-card-icon">{{ icon('resume', 22) }}</span>
+            <span class="doc-card-title">{{ doc.title }}</span>
+            <span class="doc-card-meta">{{ source_words(doc) }} · {{ doc.word_count|number }} words · added {{ doc.created_at|short_day }}</span>
+            {% if resume_card_extra is defined %}{{ resume_card_extra(doc) }}{% endif %}
+            {% if doc.sample %}<span class="pill">Sample</span>{% endif %}
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    {% call empty('No Resumes Yet', 'Add your resume as a PDF or Word file, or paste its text. You can keep a few versions, like one for data jobs and one for marketing jobs.') %}
+      <a class="button" href="{{ url_for('resumes.new') }}">{{ icon('plus') }} Add a resume</a>
+    {% endcall %}
+  {% endif %}
+{% endblock %}

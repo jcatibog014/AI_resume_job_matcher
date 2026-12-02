@@ -1,0 +1,17 @@
+{# The score as ten puzzle pieces: one fills in for every 10 points. #}
+{% macro gauge(score, small=False) %}
+  {% set filled = ((score or 0) / 10)|round|int %}
+  <span class="gauge{% if small %} gauge-small{% endif %}" role="img" aria-label="{{ score if score is not none else 'No' }} out of 100">
+    {% for i in range(10) %}<span class="gauge-piece{% if i < filled %} is-filled{% endif %}"></span>{% endfor %}
+  </span>
+{% endmacro %}
+
+{# The score with its verdict word, for lists. #}
+{% macro score_tag(match, verdict) %}
+  {% if match.status in ('queued', 'running') %}<span class="pill pill-accent">Matching</span>
+  {% elif match.status == 'failed' %}<span class="pill pill-danger">Didn't finish</span>
+  {% elif match.score is not none %}
+    {% set word = verdict(match.score)[0] %}
+    <span class="score-tag score-{{ word|lower|replace(' ', '-') }}"><strong>{{ match.score }}</strong> {{ word }}</span>
+  {% else %}<span class="pill">No score</span>{% endif %}
+{% endmacro %}

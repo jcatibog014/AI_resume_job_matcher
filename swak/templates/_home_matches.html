@@ -1,0 +1,20 @@
+{% from "_score.html" import score_tag, gauge %}
+{% if recent_matches %}
+<section class="card home-matches">
+  <div class="row-between card-head">
+    <h2>Latest Matches</h2>
+    <a href="{{ url_for('matches.index') }}">All matches</a>
+  </div>
+  <ul class="match-cards">
+    {% for m in recent_matches %}
+      <li>
+        <a href="{{ url_for('matches.show', match_id=m.id) }}">
+          <span class="match-card-job">{{ m.job.title }}</span>
+          <span class="match-card-meta">{{ m.job.company or 'Company not given' }} · {{ m.resume.title }}</span>
+          <span class="match-card-score">{% if m.score is not none %}{{ gauge(m.score, small=True) }}{% endif %}{{ score_tag(m, verdict) }}</span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}

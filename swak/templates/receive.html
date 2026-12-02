@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_head, csrf, field, textarea %}
+{% from "_icons.html" import icon, logo %}
+{% block title %}Save a Sent Job - {{ APP_NAME }}{% endblock %}
+{% block layout %}
+  {% if g.user %}{{ super() }}{% else %}
+  <main class="welcome" id="main">
+    {% include "_welcome_brand.html" %}
+    <div class="card welcome-card" data-receive>
+      <h1>A Job Is Waiting</h1>
+      <p class="muted">Log in to save the job you sent. It waits in this browser tab until you do.</p>
+      <a class="button button-block" href="{{ url_for('auth.login', next=url_for('sources.receive')) }}">Log in</a>
+    </div>
+  </main>
+  {% endif %}
+{% endblock %}
+{% block content %}
+  {{ page_head('Save a Sent Job', back=url_for('jobs.index'), back_label='Jobs') }}
+  <div class="new-doc" data-receive>
+    <p class="card muted no-js-only">The Send to Swak button needs JavaScript in this browser. You can still paste the job on the <a href="{{ url_for('jobs.new') }}">Add a Job</a> page.</p>
+    <div class="card" data-receive-empty hidden>
+      <h2>Nothing Was Sent</h2>
+      <p class="muted">Open a job post on LinkedIn, JobStreet or any job site, and click the Send to Swak bookmark there.</p>
+      <a class="button button-quiet" href="{{ url_for('settings.index', _anchor='send-to-swak') }}">{{ icon('bookmark') }} Set up the button</a>
+    </div>
+    <form method="post" action="{{ url_for('jobs.new') }}" class="card stack new-doc-form" data-receive-form hidden>
+      {{ csrf() }}
+      <input type="hidden" name="source" value="bookmark">
+      <p class="muted">Sent from <strong data-receive-site>a job site</strong>. Check it, remove anything that isn't the job, then save.</p>
+      <div class="two-fields">
+        {{ field('title', 'Job title', attrs='maxlength="160"') }}
+        {{ field('company', 'Company', hint='Optional', attrs='maxlength="120"') }}
+        {{ field('location', 'Place', hint='Optional', attrs='maxlength="120"') }}
+        {{ field('url', 'Link to the job post', type='url', attrs='maxlength="500"') }}
+      </div>
+      {{ textarea('text', 'The job post', attrs='rows="16" spellcheck="false" required') }}
+      <p class="privacy-note">{{ icon('eye-off') }} <span>Before saving, Swak hides emails, phone numbers and profile links.</span></p>
+      <div class="form-actions">
+        <a class="button button-quiet" href="{{ url_for('jobs.index') }}" data-receive-cancel>Cancel</a>
+        <button class="button" type="submit">Save the job</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_head, csrf, field, select %}
+{% set back = url_for('resumes.show' if document.is_resume else 'jobs.show', document_id=document.id, _anchor='skill-' ~ skill.id) %}
+{% block title %}Edit a Skill - {{ APP_NAME }}{% endblock %}
+{% block content %}
+  {{ page_head('Edit a Skill', back=back, back_label=document.title) }}
+  <div class="doc-layout">
+    <form method="post" class="card stack">
+      {{ csrf() }}
+      {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+      {{ field('name', 'Skill', form.get('name', skill.name), attrs='required maxlength="80"', note='Its usual short name, like "SQL" or "Customer service". Swak matches it by this name.') }}
+      {{ select('category', 'Kind of skill', [('hard', 'Know-how'), ('tool', 'Tool or app'), ('soft', 'People or work skill'), ('language', 'Language'), ('certification', 'Certificate'), ('domain', 'Field')], form.get('category', skill.category)) }}
+      {% if not document.is_resume %}
+        {{ select('importance', 'The job', [('must', 'Must have it'), ('nice', 'Nice to have')], form.get('importance', skill.importance)) }}
+      {% endif %}
+      <div class="form-actions">
+        <a class="button button-quiet" href="{{ back }}">Cancel</a>
+        <button class="button" type="submit">Save</button>
+      </div>
+    </form>
+    <aside class="card">
+      <h2>Where It Came From</h2>
+      <ul class="proof-list">
+        {% for e, row in proof %}
+          <li><span class="line-n">Line {{ e.line }}</span>
+            <span>{{ row.text if row else 'This line is not in the document.' }}{% if e.found == false %} <span class="pill pill-danger">Quote not found</span>{% endif %}</span></li>
+        {% endfor %}
+      </ul>
+    </aside>
+  </div>
+{% endblock %}

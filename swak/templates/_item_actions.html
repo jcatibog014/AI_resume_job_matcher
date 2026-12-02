@@ -1,0 +1,31 @@
+{# Proof & Review on one match piece: Right, Change (the fit), and "I have this" for a missing skill. #}
+{% from "_macros.html" import csrf %}
+{% from "_icons.html" import icon %}
+{% if item.fit != 'covered' %}
+<span class="piece-actions">
+  {% if item.review == 'accepted' %}
+    <span class="checked-tag">{{ icon('check', 14) }} {{ 'Your word' if item.own_word else 'Checked' }}</span>
+    {% if item.decided_by != 'person' %}
+      <form method="post" action="{{ url_for('review.item_review', item_id=item.id) }}">{{ csrf() }}<input type="hidden" name="decision" value="undo">
+        <button class="link-button small" type="submit">Undo</button></form>
+    {% endif %}
+  {% else %}
+    <form method="post" action="{{ url_for('review.item_review', item_id=item.id) }}">{{ csrf() }}<input type="hidden" name="decision" value="accept">
+      <button class="chip-button" type="submit" title="This fit is right">{{ icon('check', 14) }} Right</button></form>
+  {% endif %}
+  {% if item.fit == 'missing' %}
+    <form method="post" action="{{ url_for('review.item_claim', item_id=item.id) }}">{{ csrf() }}
+      <button class="chip-button" type="submit" title="You have this skill, but your resume doesn't show it yet">{{ icon('plus', 14) }} I have this</button></form>
+  {% endif %}
+  <details class="fit-menu" data-popover>
+    <summary class="chip-button">{{ icon('pencil', 14) }} Change</summary>
+    <form method="post" action="{{ url_for('review.item_fit', item_id=item.id) }}" class="fit-menu-body">
+      {{ csrf() }}
+      <p class="fit-menu-title">The right fit for {{ item.skill }}:</p>
+      {% for fit in ('have', 'related', 'missing') if fit != item.fit %}
+        <button class="button button-quiet button-small" type="submit" name="fit" value="{{ fit }}">{{ fit_words[fit] }}</button>
+      {% endfor %}
+    </form>
+  </details>
+</span>
+{% endif %}

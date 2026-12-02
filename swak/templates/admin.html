@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_head, csrf %}
+{% block title %}Admin - {{ APP_NAME }}{% endblock %}
+{% block content %}
+  {{ page_head('Admin') }}
+  {% if practice %}<p class="notice-line">Practice mode: there is no <code>ANTHROPIC_API_KEY</code>, so nothing costs money and no limits apply.</p>{% endif %}
+  <div class="stat-grid">
+    <div class="stat"><span class="stat-number">{{ n.accounts }}</span><span class="stat-label">Accounts ({{ n.new_accounts }} new this week)</span></div>
+    <div class="stat"><span class="stat-number">{{ n.demos }}</span><span class="stat-label">Demos open now</span></div>
+    <div class="stat"><span class="stat-number">{{ n.documents }}</span><span class="stat-label">Resumes and jobs</span></div>
+    <div class="stat"><span class="stat-number">{{ n.matches_week }}</span><span class="stat-label">Matches this week</span></div>
+    <div class="stat"><span class="stat-number">{{ n.spent_today|dollars }}</span><span class="stat-label">Spent today, of {{ n.cap|dollars }}</span></div>
+    <div class="stat"><span class="stat-number">{{ n.week_total|dollars }}</span><span class="stat-label">Spent this week ({{ n.demo_share|dollars }} by demos)</span></div>
+  </div>
+  <div class="admin-layout">
+    <section class="card">
+      <h2>Claude for Everyone</h2>
+      <form method="post" class="stack">
+        {{ csrf() }}
+        <fieldset class="choices">
+          <legend class="field-label">Model</legend>
+          {% for m in models %}
+            <label class="choice"><input type="radio" name="model" value="{{ m.id }}"{% if m.id == current_model %} checked{% endif %}>
+              <span><strong>{{ m.label }}</strong><small>{{ m.note }}</small></span></label>
+          {% endfor %}
+        </fieldset>
+        <label class="field"><span class="field-label">Prompt <span class="hint">The Quality Lab's test set compares them</span></span>
+          <select name="prompt_version">{% for v in versions %}<option value="{{ v }}"{% if v == current_prompt %} selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+        <p class="muted small">Limits (set on the server): each account may start {{ per_day }} matches or readings a day, a demo {{ demo_per_day }}, and the whole site may spend {{ n.cap|dollars }} a day (<code>DAILY_CAP_CENTS</code>). You are only held by the daily cap.</p>
+        <div class="form-actions"><button class="button" type="submit" data-watch-changes>Save</button></div>
+      </form>
+    </section>
+    <section class="card">
+      <h2>Spending, Day by Day</h2>
+      <table class="table">
+        <thead><tr><th>Day (UTC)</th><th class="num">Spent</th></tr></thead>
+        <tbody>{% for day, cost in n.days %}<tr><td>{{ day|day }}</td><td class="num">{{ cost|dollars }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </section>
+    <section class="card table-wrap">
+      <h2>Newest Accounts</h2>
+      <table class="table">
+        <thead><tr><th>Username</th><th>Joined</th><th class="num">Matches</th></tr></thead>
+        <tbody>
+          {% for username, joined, is_admin, count in accounts %}
+            <tr><td>{{ username }}{% if is_admin %} <span class="pill pill-accent">Admin</span>{% endif %}</td><td>{{ joined|short_day }}</td><td class="num">{{ count }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="muted small">Only usernames and counts: nobody's resumes or jobs are shown here.</p>
+    </section>
+  </div>
+{% endblock %}

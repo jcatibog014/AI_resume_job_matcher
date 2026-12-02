@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_head, empty %}
+{% from "_icons.html" import icon %}
+{% from "_score.html" import score_tag %}
+{% block title %}Jobs - {{ APP_NAME }}{% endblock %}
+{% block content %}
+  {% call page_head('Jobs') %}
+    {% if has_page('jobs.compare') and items|length > 1 %}<a class="button button-quiet" href="{{ url_for('jobs.compare', resume=fit_resume.id if fit_resume else None) }}">{{ icon('compare') }} Compare</a>{% endif %}
+    <a class="button" href="{{ url_for('jobs.new') }}">{{ icon('plus') }} Add a job</a>
+  {% endcall %}
+  {% if items %}
+    {% if fit_resumes %}
+      <form method="get" class="fit-for">
+        <label for="fit-resume">Fit for</label>
+        <select id="fit-resume" name="resume" data-auto-submit>
+          {% for r in fit_resumes %}<option value="{{ r.id }}"{% if fit_resume and r.id == fit_resume.id %} selected{% endif %}>{{ r.title }}</option>{% endfor %}
+        </select>
+        <button class="button button-quiet" type="submit" data-auto-submit-button>Show</button>
+      </form>
+    {% endif %}
+    <div class="table-wrap card table-card">
+      <table class="table job-table">
+        <thead><tr>{% if ranked %}<th>Fit</th>{% endif %}<th>Job</th><th class="hide-small">Place</th><th class="hide-small">From</th><th class="hide-small">Added</th>{% if ranked %}<th><span class="visually-hidden">Match</span></th>{% endif %}</tr></thead>
+        <tbody>
+          {% for row in ranked or items %}
+            {% set job = row.job if ranked else row %}
+            <tr>
+              {% if ranked %}
+                <td class="col-fit">
+                  {% if row.score is not none %}{{ score_tag(row.match, verdict) }}
+                  {% elif row.guess is not none %}<span class="guess-tag" title="A quick guess from skill names. Run a match for the real score.">~{{ row.guess }}% quick fit</span>
+                  {% else %}<span class="muted">-</span>{% endif %}
+                </td>
+              {% endif %}
+              <td class="col-job"><a href="{{ url_for('jobs.show', document_id=job.id) }}">{{ job.title }}</a>{% if job.company %}<small>{{ job.company }}</small>{% endif %}</td>
+              <td class="hide-small">{{ job.location or '-' }}</td>
+              <td class="hide-small">{{ source_words(job) }}</td>
+              <td class="hide-small">{{ job.created_at|short_day }}</td>
+              {% if ranked %}
+                <td class="col-action">
+                  {% if row.match %}<a href="{{ url_for('matches.show', match_id=row.match.id) }}">Open</a>
+                  {% else %}<a href="{{ url_for('matches.new', resume=fit_resume.id, job=job.id) }}">Match</a>{% endif %}
+                </td>
+              {% endif %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if ranked %}<p class="muted small table-note">Ranked for "{{ fit_resume.title }}". A number with ~ is a quick guess from skill names; open the match for the real score.</p>{% endif %}
+  {% else %}
+    {% call empty('No Jobs Yet', 'Paste a job description, import one from a link, or send one from LinkedIn or JobStreet.') %}
+      <a class="button" href="{{ url_for('jobs.new') }}">{{ icon('plus') }} Add a job</a>
+    {% endcall %}
+  {% endif %}
+{% endblock %}

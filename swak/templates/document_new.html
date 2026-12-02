@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_head, csrf, field, textarea %}
+{% from "_icons.html" import icon %}
+{% set is_resume = role == 'resume' %}
+{% set back = url_for('resumes.index') if is_resume else url_for('jobs.index') %}
+{% block title %}{{ 'Add a Resume' if is_resume else 'Add a Job' }} - {{ APP_NAME }}{% endblock %}
+{% block content %}
+  {{ page_head('Add a Resume' if is_resume else 'Add a Job', back=back, back_label='Resumes' if is_resume else 'Jobs') }}
+  <div class="new-doc">
+    {% for way in ways %}{% include way %}{% endfor %}
+    <form method="post" enctype="multipart/form-data" class="card stack new-doc-form">
+      {{ csrf() }}
+      {% if ways %}<h2>Paste or Upload</h2>{% endif %}
+      {% if errors.form %}<p class="form-error" role="alert">{{ errors.form }}</p>{% endif %}
+      {% if is_resume %}
+        {{ field('title', 'Name', form.get('title'), hint='Optional, like "Data analyst resume"', attrs='maxlength="160"') }}
+      {% else %}
+        <div class="two-fields">
+          {{ field('title', 'Job title', form.get('title'), hint='Optional: Swak takes the first line', attrs='maxlength="160"') }}
+          {{ field('company', 'Company', form.get('company'), hint='Optional', attrs='maxlength="120"') }}
+          {{ field('location', 'Place', form.get('location'), hint='Optional, like "Makati" or "Remote"', attrs='maxlength="120"') }}
+          {{ field('url', 'Link to the job post', form.get('url'), errors.url, type='url', hint='Optional', attrs='maxlength="500" placeholder="https://"') }}
+        </div>
+      {% endif %}
+      <label class="drop-box">
+        {{ icon('upload', 22) }}
+        <span><strong>Upload a file</strong><small class="muted">PDF, Word (.docx) or .txt, up to 2 MB</small></span>
+        <input type="file" name="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain">
+      </label>
+      <p class="or-line wide"><span>or</span></p>
+      {{ textarea('text', 'Paste the text', form.get('text'), errors.text,
+                  hint='Copy everything from the ' ~ ('resume' if is_resume else 'job post') ~ ' and paste it here',
+                  attrs='rows="14" spellcheck="false"') }}
+      <p class="privacy-note">{{ icon('eye-off') }} <span>Before saving, Swak hides emails, phone numbers, profile links{% if is_resume %}, street addresses and the name at the top{% endif %}. Claude never sees them.</span></p>
+      <div class="form-actions">
+        <a class="button button-quiet" href="{{ back }}">Cancel</a>
+        <button class="button" type="submit">{{ 'Save the resume' if is_resume else 'Save the job' }}</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

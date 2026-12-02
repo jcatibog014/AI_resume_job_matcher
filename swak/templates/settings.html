@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_head, csrf, field %}
+{% block title %}Settings - {{ APP_NAME }}{% endblock %}
+{% block content %}
+  {{ page_head('Settings') }}
+  <div class="settings">
+
+    <section class="card" id="account">
+      <h2>Your Account</h2>
+      {% if g.user.is_demo %}
+        <p class="muted">You are {{ g.user.display_name }}, the demo's sample job seeker. The demo can't change its account.</p>
+      {% else %}
+        <p class="muted">You log in as <strong>{{ g.user.username }}</strong>.</p>
+        <form method="post" class="stack">
+          {{ csrf() }}<input type="hidden" name="action" value="account">
+          {{ field('name', 'Your name', form.get('name', g.user.name or ''), errors.get('name'), hint='Optional', attrs='maxlength="80" autocomplete="name"') }}
+          <label class="field{% if errors.get('time_zone') %} has-error{% endif %}">
+            <span class="field-label">Time zone <span class="hint">Dates on every page use it</span></span>
+            <select name="time_zone">
+              {% set current = form.get('time_zone', g.user.time_zone) %}
+              {% for zone in zones %}<option value="{{ zone }}"{% if zone == current %} selected{% endif %}>{{ zone }}</option>{% endfor %}
+            </select>
+            {% if errors.get('time_zone') %}<p class="field-error">{{ errors.get('time_zone') }}</p>{% endif %}
+          </label>
+          <div class="form-actions"><button class="button" type="submit" data-watch-changes>Save</button></div>
+        </form>
+      {% endif %}
+    </section>
+
+    {% if not g.user.is_demo %}
+    <section class="card" id="password">
+      <h2>Password and Recovery Code</h2>
+      <details class="fold"{% if errors.get('current_password') or errors.get('new_password') %} open{% endif %}>
+        <summary class="button button-quiet">Change password</summary>
+        <form method="post" class="stack fold-body">
+          {{ csrf() }}<input type="hidden" name="action" value="password">
+          {{ field('current_password', 'Current password', type='password', error=errors.get('current_password'), attrs='required autocomplete="current-password"') }}
+          {{ field('new_password', 'New password', type='password', error=errors.get('new_password'), hint='At least 8 characters', attrs='required autocomplete="new-password"') }}
+          {{ field('confirm_password', 'New password again', type='password', attrs='required autocomplete="new-password"') }}
+          <div class="form-actions"><button class="button" type="submit">Change password</button></div>
+        </form>
+      </details>
+      <div class="row-between settings-row">
+        <p class="muted">Lost your recovery code? Get a new one. The old one stops working.</p>
+        <form method="post" data-confirm="Make a new recovery code? The old one will stop working.">
+          {{ csrf() }}<input type="hidden" name="action" value="recovery">
+          <button class="button button-quiet" type="submit">New recovery code</button>
+        </form>
+      </div>
+    </section>
+    {% endif %}
+
+    {% for section in settings_sections %}{% include section %}{% endfor %}
+
+    <section class="card" id="appearance" data-theme-settings>
+      <h2>Appearance</h2>
+      <fieldset class="segmented">
+        <legend class="field-label">Theme</legend>
+        <label><input type="radio" name="theme" value="system"> <span>Device</span></label>
+        <label><input type="radio" name="theme" value="light"> <span>Light</span></label>
+        <label><input type="radio" name="theme" value="dark"> <span>Dark</span></label>
+      </fieldset>
+      <p class="muted no-js-only">Turn on JavaScript to choose a theme. Without it, the site follows your device.</p>
+    </section>
+
+    <section class="card" id="log-out">
+      <h2>{{ 'Leave the Demo' if g.user.is_demo else 'Log Out' }}</h2>
+      <div class="row-between">
+        <p class="muted">{{ 'Your sample account stays for 24 hours.' if g.user.is_demo else 'Log out on this device.' }}</p>
+        <form method="post" action="{{ url_for('auth.logout') }}">
+          {{ csrf() }}
+          <button class="button button-quiet" type="submit">{{ 'Leave the demo' if g.user.is_demo else 'Log out' }}</button>
+        </form>
+      </div>
+    </section>
+
+    {% if not g.user.is_demo %}
+    <section class="card" id="delete-account">
+      <h2>Delete Your Account</h2>
+      <p class="muted">This deletes your account and every resume, job and match in it, for good.</p>
+      <form method="post" class="row-form" data-confirm="Delete your account and everything in it? This can't be undone.">
+        {{ csrf() }}<input type="hidden" name="action" value="delete">
+        {{ field('confirm_username', 'Type your username to confirm', error=errors.get('confirm_username'), attrs='required autocomplete="off" autocapitalize="none"') }}
+        <button class="button button-danger" type="submit">Delete my account</button>
+      </form>
+    </section>
+    {% endif %}
+  </div>
+{% endblock %}

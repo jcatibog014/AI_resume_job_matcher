@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_head, csrf %}
+{% from "_icons.html" import icon %}
+{% block title %}Test Set - Quality Lab - {{ APP_NAME }}{% endblock %}
+{% block content %}
+  {{ page_head('Quality Lab') }}
+  {% include "_lab_tabs.html" %}
+  <div class="tests-layout">
+    <section class="card">
+      <h2>Run the Test Set</h2>
+      <p class="muted">{{ cases|length }} small resume and job pairs whose right answers are known. Each goes through the same steps as a real match: both documents are read with the same checks and repair turns, skills are matched by name, Claude judges the rest, and the score is worked out.</p>
+      {% if not g.user.is_admin and not practice %}
+        <p class="notice-line">Only the admin can run the test set: it costs real Claude calls. The runs below show what it finds.</p>
+      {% else %}
+        <form method="post" class="stack" data-confirm="{{ 'Run the test set in practice mode (free)?' if practice else 'Run the test set? It makes about ' ~ (cases|length * 3) ~ ' real Claude calls and counts towards the daily spending limit.' }}">
+          {{ csrf() }}
+          <div class="two-fields">
+            <label class="field"><span class="field-label">Prompt</span>
+              <select name="prompt_version">{% for v in versions %}<option value="{{ v }}"{% if v == current_prompt %} selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+            <label class="field"><span class="field-label">Model</span>
+              <select name="model">{% for m in models %}<option value="{{ m.id }}"{% if m.id == current_model %} selected{% endif %}>{{ m.label }}</option>{% endfor %}</select></label>
+          </div>
+          <div class="form-actions">
+            <span class="muted small">{{ 'Free in practice mode.' if practice else 'About ' ~ estimate|dollars ~ ' with the current model.' }}</span>
+            <button class="button" type="submit"{% if running %} disabled{% endif %}>{{ icon('lab') }} Run the test set</button>
+          </div>
+        </form>
+      {% endif %}
+    </section>
+    <section class="card">
+      <h2>The {{ cases|length }} Cases</h2>
+      <ul class="case-list">
+        {% for case in cases %}
+          <li><strong>{{ case.title }}</strong>
+            <span class="muted small">Score {{ case.band[0] }} to {{ case.band[1] }}{% if case.not_had %}; must not claim {{ case.not_had|join(', ') }}{% endif %}</span></li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+
+  <section class="card table-wrap">
+    <h2>Results</h2>
+    {% if runs %}
+      <table class="table">
+        <thead>
+          <tr><th>Run</th><th>Prompt</th><th>Model</th><th class="num">Found</th><th class="num">Must or nice</th><th class="num">Fits</th>
+              <th class="num">Quotes on their line</th><th class="num">Score in band</th><th class="num">First time</th><th class="num">Passed</th><th class="num">Made up</th><th class="num">Cost</th></tr>
+        </thead>
+        <tbody>
+          {% for run in runs %}
+            {% set sum = run.summary or {} %}
+            <tr>
+              <td class="nowrap"><a href="{{ url_for('lab.test_run', run_id=run.id) }}">{{ run.created_at|when }}</a>
+                {% if run.status in ('queued', 'running') %}<span class="pill pill-accent">Running</span>{% elif run.status == 'failed' %}<span class="pill pill-danger">Failed</span>{% endif %}</td>
+              <td>{{ run.prompt_version }}</td>
+              <td>{{ 'Sample' if run.sample else 'Practice' if run.practice else run.model }}</td>
+              <td class="num">{{ sum.get('found')|percent }} <meter min="0" max="1" value="{{ sum.get('found') or 0 }}"></meter></td>
+              <td class="num">{{ sum.get('importance')|percent }}</td>
+              <td class="num">{{ sum.get('fits')|percent }} <meter min="0" max="1" value="{{ sum.get('fits') or 0 }}"></meter></td>
+              <td class="num">{{ sum.get('grounding')|percent }}</td>
+              <td class="num">{{ sum.get('in_band')|percent }}</td>
+              <td class="num">{{ sum.get('first_try')|percent }}</td>
+              <td class="num">{{ sum.get('passed')|percent }}</td>
+              <td class="num">{{ sum.get('made_up', '–') }}</td>
+              <td class="num">{{ '–' if run.practice or run.sample else run.cost_micros|dollars }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% if runs|selectattr('sample')|list %}<p class="muted small">Sample runs show what the scores look like: their answers were made for the demo (not by Claude).</p>{% endif %}
+      <p class="muted small">Found: the expected resume and job skills that were found. Fits: the expected have / related / missing / covered that came out right. Made up: skills the resume plainly lacks but were called "have" (0 is right).</p>
+    {% else %}
+      <p class="muted">No test runs yet. Run the test set to score a prompt and a model, then change one and run it again to compare.</p>
+    {% endif %}
+  </section>
+{% endblock %}

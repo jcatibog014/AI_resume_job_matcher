@@ -1,0 +1,14 @@
+{% from "_macros.html" import csrf %}
+{% from "_icons.html" import icon %}
+<section class="card way-card" id="import">
+  <h2>Import From a Link</h2>
+  <form method="post" action="{{ url_for('sources.import_link') }}" class="row-form">
+    {{ csrf() }}
+    <label class="field">
+      <span class="field-label">Job post address <span class="hint">JobStreet, Kalibrr, Indeed, company career pages</span></span>
+      <input type="url" name="link" value="{{ request.args.get('link', '') }}" required maxlength="500" placeholder="https://">
+    </label>
+    <button class="button" type="submit">{{ icon('link') }} Import</button>
+  </form>
+  <p class="muted small">LinkedIn only shows jobs to people who are logged in, so its links usually can't be read. Use the Send to Swak button there.</p>
+</section>
