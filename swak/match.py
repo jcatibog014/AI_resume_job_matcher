@@ -338,7 +338,7 @@ def _work(s, app, match, client=None):
             continue
         match.step = words
         s.commit()
-        run = runs.new_run(s, app, user, "read", utcnow(), document_id=document.id)
+        run = runs.new_run(s, app, user, "read", utcnow(), document_id=document.id, sample=match.sample)
         run.match_id = match.id
         document.read_status = "queued"
         s.commit()
@@ -354,7 +354,7 @@ def _work(s, app, match, client=None):
     if unsure:
         match.step = f"Claude is judging {len(unsure)} skill{'s' if len(unsure) != 1 else ''}"
         s.commit()
-        judge_run = runs.new_run(s, app, user, "judge", utcnow())
+        judge_run = runs.new_run(s, app, user, "judge", utcnow(), sample=match.sample)
         judge_run.match_id = match.id
         s.commit()
         judged = judge(s, app, judge_run, resume, job, unsure, client)

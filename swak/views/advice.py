@@ -19,7 +19,7 @@ def card_values(s, user, found):
             "advice_turns_left": budget.left_today(s, app, user, moment)}
 
 
-match_views.extras.append(("main", "_gaps_card.html", card_values))
+match_views.extras.append(("after", "_gaps_card.html", card_values))
 
 
 @bp.post("/matches/<int:match_id>/advice")

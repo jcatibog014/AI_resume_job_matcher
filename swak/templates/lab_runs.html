@@ -6,7 +6,7 @@
   {% include "_lab_tabs.html" %}
   {% if runs %}
     {% if g.user.is_admin %}<p class="muted small">Every Claude run on the site, as numbers. A run's details open only for the person whose run it is, because they quote their resume.</p>{% endif %}
-    {% if runs|selectattr('sample')|list %}<p class="muted small">Runs marked Sample were written for the demo, not made by Claude. They went through the same checks.</p>{% endif %}
+    {% if runs|selectattr('sample')|list %}<p class="muted small">Runs marked Sample were made for the demo (not by Claude). They went through the same checks.</p>{% endif %}
     <div class="stat-grid">
       <div class="stat"><span class="stat-number">{{ totals.runs }}</span><span class="stat-label">Runs</span></div>
       <div class="stat"><span class="stat-number">{{ (totals.right_first / totals.runs)|percent if totals.runs else '–' }}</span><span class="stat-label">Right the first time</span></div>

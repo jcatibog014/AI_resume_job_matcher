@@ -11,7 +11,8 @@ from . import home
 
 bp = Blueprint("matches", __name__, url_prefix="/matches")
 COLUMNS = (("have", "You Have", "have"), ("related", "Related", "related"), ("missing", "Missing", "missing"))
-# Later stages add to the match page: (where, template, function(s, user, match) -> dict), where = "main" or "side".
+# Later stages add to the match page: (where, template, function(s, user, match) -> dict), where = "main"
+# (above the skill pieces), "after" (below them) or "side".
 extras = []
 
 
@@ -74,7 +75,7 @@ def show(match_id):
         s.commit()
     by_fit = {fit: [item for item in found.items if item.fit == fit] for fit in ("have", "related", "missing", "covered")}
     word, sentence = match.verdict(found.score)
-    values = {"main_templates": [], "side_templates": []}
+    values = {"main_templates": [], "after_templates": [], "side_templates": []}
     for where, template, values_of in extras:
         values[f"{where}_templates"].append(template)
         values.update(values_of(s, g.user, found))

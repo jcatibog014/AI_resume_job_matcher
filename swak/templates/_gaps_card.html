@@ -47,7 +47,7 @@
         </li>
       {% endfor %}
     </ul>
-    <p class="muted small">{% if match.sample %}Sample advice, written for the demo.{% else %}Written {{ match.advice_at|ago }}. Links are only kept from a short list of official and free learning sites.{% endif %}</p>
+    <p class="muted small">{% if match.sample %}Sample advice, made for the demo (not by Claude).{% else %}Written {{ match.advice_at|ago }}. Links are only kept from a short list of official and free learning sites.{% endif %}</p>
   {% elif not advice_busy %}
     <p class="muted">For each of the {{ plural(gaps|length, 'missing or related skill', 'missing or related skills') }}, a tip: how to show it if your resume hides it, or how to learn it if you don't have it yet.
       {% if advice_practice %}Practice mode writes simple tips for free.{% else %}About {{ advice_estimate|dollars }} with {{ advice_model }}.{% if advice_turns_left is not none %} Claude turns left today: {{ advice_turns_left }}.{% endif %}{% endif %}</p>

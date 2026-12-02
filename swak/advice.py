@@ -173,7 +173,7 @@ def _work(s, app, match, client=None):
     gaps = gaps_of(match)
     names = [item.skill for item in gaps]
     resume_lines = documents.as_lines(match.resume)
-    run = runs.new_run(s, app, s.get(User, match.user_id), "advice", utcnow())
+    run = runs.new_run(s, app, s.get(User, match.user_id), "advice", utcnow(), sample=match.sample)
     run.match_id = match.id
     match.advice_status = "running"
     runs.begin(s, run)

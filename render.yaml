@@ -1,0 +1,38 @@
+# Render "Blueprint": tells Render how to build and run Swak.
+# Render reads this file when you choose New -> Blueprint and pick this repo.
+# The steps are in docs/DEPLOY.md.
+services:
+  - type: web
+    name: swak
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    # upgrade-db makes or updates the tables first (it changes nothing when they're up to date).
+    # Claude's work runs in background threads of the web process (runs.py), so gunicorn uses
+    # threads; the work's state is in the database, so any thread can answer the page's questions.
+    startCommand: >-
+      flask --app swak upgrade-db &&
+      gunicorn --worker-class gthread --workers 1 --threads 8 --timeout 120
+      --bind 0.0.0.0:$PORT "swak:create_app()"
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.5"
+      - key: SECRET_KEY
+        generateValue: true   # signs logins: never change it once live
+      - key: DATABASE_URL
+        sync: false           # Neon's connection string: you paste it in Render (docs/DEPLOY.md)
+      - key: BASE_URL
+        sync: false           # the site's address, like https://swak.onrender.com (the Send to Swak button uses it)
+      - key: ANTHROPIC_API_KEY
+        sync: false           # your Claude API key; without it the site runs in practice mode
+      - key: JOOBLE_API_KEY
+        sync: false           # optional: Jooble's free job search key; without it Find Jobs searches Remotive only
+      - key: DAILY_CAP_CENTS
+        value: "100"          # the most the whole site may spend on Claude in a day: $1
+      - key: USER_MATCHES_PER_DAY
+        value: "5"            # matches (or readings) each account may start in a day
+      - key: DEMO_MATCHES_PER_DAY
+        value: "2"            # real matches each demo visitor may start in a day

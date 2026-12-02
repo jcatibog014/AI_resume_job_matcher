@@ -65,6 +65,6 @@
         {% endfor %}
       </ul>
     {% endfor %}
-    <p class="muted small">{% if document.sample %}Sample skills, written for the demo.{% elif read_run %}Read {{ read_run.finished_at|ago if read_run.finished_at else '' }} by {{ 'practice mode' if read_run.practice else read_run.served_model or read_run.model }}{% if read_run.attempts > 1 %}, after {{ read_run.attempts - 1 }} {{ 'repair' if read_run.attempts == 2 else 'repairs' }}{% endif %}.{% endif %} Click a line number to see where a skill came from.</p>
+    <p class="muted small">{% if document.sample %}Sample skills, made for the demo (not by Claude).{% elif read_run %}Read {{ read_run.finished_at|ago if read_run.finished_at else '' }} by {{ 'practice mode' if read_run.practice else read_run.served_model or read_run.model }}{% if read_run.attempts > 1 %}, after {{ read_run.attempts - 1 }} {{ 'repair' if read_run.attempts == 2 else 'repairs' }}{% endif %}.{% endif %} Click a line number to see where a skill came from.</p>
   {% endif %}
 </section>

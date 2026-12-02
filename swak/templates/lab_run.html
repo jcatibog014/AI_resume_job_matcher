@@ -10,7 +10,7 @@
       <dl class="facts">
         <div><dt>Work</dt><dd>{{ kinds.get(run.kind, run.kind) }}{% if document %}: <a href="{{ url_for('resumes.show' if document.is_resume else 'jobs.show', document_id=document.id) }}">{{ document.title }}</a>{% elif run.match_id %}: <a href="{{ url_for('matches.show', match_id=run.match_id) }}">the match</a>{% endif %}</dd></div>
         <div><dt>Started</dt><dd>{{ run.created_at|when }}</dd></div>
-        <div><dt>Model</dt><dd>{{ 'Sample: written for the demo, not made by Claude' if run.sample else 'Practice (no API key)' if run.practice else model.label }}{% if run.served_model and run.served_model != run.model %} &rarr; {{ run.served_model }} (fallback){% endif %}</dd></div>
+        <div><dt>Model</dt><dd>{{ 'Sample: made for the demo (not by Claude)' if run.sample else 'Practice (no API key)' if run.practice else model.label }}{% if run.served_model and run.served_model != run.model %} &rarr; {{ run.served_model }} (fallback){% endif %}</dd></div>
         <div><dt>Prompt</dt><dd>{{ run.prompt_version }}, effort {{ run.effort }}</dd></div>
         <div><dt>Tries</dt><dd>{{ run.attempts }}</dd></div>
         <div><dt>Tokens</dt><dd>{{ run.input_tokens|number }} in, {{ run.output_tokens|number }} out</dd></div>

@@ -744,3 +744,4 @@ meter { width: 4rem; height: .6rem; vertical-align: middle; }
 .admin-layout .card + .card { margin-top: 0; }
 .ok-text { color: var(--ok); font-weight: 700; }
 .warn-text { color: var(--warn); font-weight: 700; }
+.nowrap { white-space: nowrap; }

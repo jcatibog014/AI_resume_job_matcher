@@ -50,7 +50,7 @@
           {% for run in runs %}
             {% set sum = run.summary or {} %}
             <tr>
-              <td><a href="{{ url_for('lab.test_run', run_id=run.id) }}">{{ run.created_at|when }}</a>
+              <td class="nowrap"><a href="{{ url_for('lab.test_run', run_id=run.id) }}">{{ run.created_at|when }}</a>
                 {% if run.status in ('queued', 'running') %}<span class="pill pill-accent">Running</span>{% elif run.status == 'failed' %}<span class="pill pill-danger">Failed</span>{% endif %}</td>
               <td>{{ run.prompt_version }}</td>
               <td>{{ 'Sample' if run.sample else 'Practice' if run.practice else run.model }}</td>
@@ -67,7 +67,7 @@
           {% endfor %}
         </tbody>
       </table>
-      {% if runs|selectattr('sample')|list %}<p class="muted small">Sample runs show what the scores look like: their answers were written for the demo, not made by Claude.</p>{% endif %}
+      {% if runs|selectattr('sample')|list %}<p class="muted small">Sample runs show what the scores look like: their answers were made for the demo (not by Claude).</p>{% endif %}
       <p class="muted small">Found: the expected resume and job skills that were found. Fits: the expected have / related / missing / covered that came out right. Made up: skills the resume plainly lacks but were called "have" (0 is right).</p>
     {% else %}
       <p class="muted">No test runs yet. Run the test set to score a prompt and a model, then change one and run it again to compare.</p>

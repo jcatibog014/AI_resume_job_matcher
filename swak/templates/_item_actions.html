@@ -4,7 +4,7 @@
 {% if item.fit != 'covered' %}
 <span class="piece-actions">
   {% if item.review == 'accepted' %}
-    <span class="checked-tag">{{ icon('check', 14) }} {{ 'Your word' if item.own_word else ('Changed by you' if item.decided_by == 'person' else 'Checked') }}</span>
+    <span class="checked-tag">{{ icon('check', 14) }} {{ 'Your word' if item.own_word else 'Checked' }}</span>
     {% if item.decided_by != 'person' %}
       <form method="post" action="{{ url_for('review.item_review', item_id=item.id) }}">{{ csrf() }}<input type="hidden" name="decision" value="undo">
         <button class="link-button small" type="submit">Undo</button></form>

@@ -18,7 +18,7 @@
       {{ line_chips(item.job_evidence, 'j-', 'Job') }}
       {% if item.resume_evidence %}{{ line_chips(item.resume_evidence, 'r-', 'Resume') }}{% endif %}
     </span>
-    <span class="piece-by">{{ 'Judged by practice mode' if item.decided_by == 'claude' and judged_in_practice else decided_words.get(item.decided_by, item.decided_by) }}</span>
+    <span class="piece-by">{% if item.decided_by == 'claude' and match.sample %}Sample judgement{% elif item.decided_by == 'claude' and judged_in_practice %}Judged by practice mode{% else %}{{ decided_words.get(item.decided_by, item.decided_by) }}{% endif %}</span>
     {% if item.flag %}<span class="piece-flag">Check this: {{ item.flag }}</span>{% endif %}
     {% for t in item_templates or [] %}{% include t %}{% endfor %}
   </li>
@@ -100,6 +100,7 @@
           </ul>
         {% endif %}
       </section>
+      {% for t in after_templates %}{% include t %}{% endfor %}
     </div>
 
     <aside class="match-side">
@@ -133,7 +134,7 @@
       <section class="card how-card">
         <h2>How This Match Was Made</h2>
         {% if match.sample %}
-          <p class="muted">A sample match, written for the demo. It costs nothing.</p>
+          <p class="muted">A sample match, made for the demo (not by Claude). It cost nothing.</p>
         {% else %}
           <ul class="mini-list">
             {% for run in match_runs %}

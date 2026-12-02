@@ -127,12 +127,16 @@ def index():
     resume = next((r for r in resumes if r.id == request.args.get("resume", type=int)), resumes[0] if resumes else None)
     my_skills = [skill.canonical for skill in match.live(extract.skills_of(s, resume))] if resume else []
     groups, problems = [], []
+    providers = job_search.available(app, g.user)
+    if not query and g.user.is_demo:
+        # The demo opens on an example search of the practice board (no internet needed).
+        query, providers = "analyst", ["practice"]
     if query:
         moment = utcnow()
         if not limits.hit(s, f"search:{g.user.id}", job_search.HOURLY_LIMIT, 3600, moment):
             problems.append(f"You can search {job_search.HOURLY_LIMIT} times an hour. Try again a little later.")
         else:
-            for provider in job_search.available(app, g.user):
+            for provider in providers:
                 label = job_search.PROVIDERS[provider][0]
                 try:
                     results, from_cache = job_search.search(s, app, provider, query, location, moment)
