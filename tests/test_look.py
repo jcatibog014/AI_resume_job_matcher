@@ -109,3 +109,32 @@ def test_the_wide_logo_keeps_its_shape(client):
     """logo(size) sets the height; the width follows the logo's 266 by 146 shape."""
     page = text(client.get("/login"))
     assert 'width="153" height="84"' in page
+
+
+def test_the_menu_is_short_and_jobs_has_two_tabs(demo):
+    client, _ = demo
+    page = text(client.get("/jobs"))
+    menu = page.split('aria-label="Main"')[1].split("</nav>")[0]
+    for gone in (">Matches<", ">Find Jobs<", ">Swak API<"):
+        assert gone not in menu
+    assert ">My Saved Jobs</a>" in page and ">Discover Jobs</a>" in page
+    discover = text(client.get("/jobs/discover"))
+    assert 'aria-current="page">Discover Jobs' in discover
+    assert "Match History" in text(client.get("/matches"))
+
+
+def test_old_addresses_still_work(demo):
+    client, _ = demo
+    assert client.get("/api").location.endswith("/settings/developer")
+    assert client.get("/find?q=analyst").location.endswith("/jobs/discover?q=analyst")
+
+
+def test_a_skills_actions_are_behind_a_menu(app, demo):
+    from sqlalchemy import select
+    from swak import db
+    from swak.models import Document
+    client, user_id = demo
+    with app.app_context():
+        resume = db.session().scalar(select(Document.id).where(Document.user_id == user_id, Document.role == "resume"))
+    page = text(client.get(f"/resumes/{resume}"))
+    assert 'class="piece-menu"' in page and 'aria-label="Actions for ' in page

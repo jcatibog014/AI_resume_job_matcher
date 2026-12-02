@@ -14,7 +14,7 @@
     <span>{{ source_words(document) }}{% if document.source_name and document.source_kind in ('pdf', 'docx', 'txt') %}: {{ document.source_name }}{% endif %}</span>
     <span>{{ document.line_count|number }} lines, {{ document.word_count|number }} words</span>
     {% if document.url %}<a href="{{ document.url }}" target="_blank" rel="noopener noreferrer">{{ icon('external') }} Job post<span class="visually-hidden"> (opens in a new tab)</span></a>{% endif %}
-    {% if document.sample %}<span class="pill">Sample</span>{% endif %}
+    {% if document.sample %}<span class="pill pill-sample">Sample</span>{% endif %}
   </p>
 
   <div class="doc-layout">

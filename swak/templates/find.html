@@ -1,9 +1,12 @@
 {% extends "base.html" %}
 {% from "_macros.html" import page_head, csrf, empty %}
 {% from "_icons.html" import icon %}
-{% block title %}Find Jobs - {{ APP_NAME }}{% endblock %}
+{% block title %}Discover Jobs - {{ APP_NAME }}{% endblock %}
 {% block content %}
-  {{ page_head('Find Jobs') }}
+  {% call page_head('Jobs') %}
+    <a class="button" href="{{ url_for('jobs.new') }}">{{ icon('plus') }} Add a job</a>
+  {% endcall %}
+  {% include "_jobs_tabs.html" %}
   <form method="get" class="card find-form">
     <div class="find-row">
       <label class="field find-query">

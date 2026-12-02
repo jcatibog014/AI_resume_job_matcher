@@ -3,7 +3,7 @@
 <section class="card home-matches">
   <div class="row-between card-head">
     <h2>Latest Matches</h2>
-    <a href="{{ url_for('matches.index') }}">All matches</a>
+    <a href="{{ url_for('matches.index') }}">Match history</a>
   </div>
   <ul class="match-cards">
     {% for m in recent_matches %}

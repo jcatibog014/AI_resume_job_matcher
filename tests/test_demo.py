@@ -31,7 +31,7 @@ def test_every_page_of_the_demo_shows_an_example(app, demo):
     client, user_id = demo
     found = ids(app, user_id)
     pages = ["/home", "/resumes", f"/resumes/{found['resume']}", "/jobs", f"/jobs/{found['job']}", "/jobs/new",
-             "/resumes/new", "/matches", "/matches/new", "/find", "/jobs/compare", "/api", "/settings", "/lab",
+             "/resumes/new", "/matches", "/matches/new", "/jobs/discover", "/jobs/compare", "/settings/account", "/settings/preferences", "/settings/browser-button", "/settings/developer", "/settings/usage", "/settings/danger", "/lab",
              "/lab/problems", "/lab/tests", f"/lab/tests/{found['eval']}", f"/lab/runs/{found['run']}",
              f"/skills/{found['skill']}/edit", "/builder", "/builder/improve", "/builder/create",
              f"/builder/{found['draft']}", f"/builder/{found['draft']}/print"] + [f"/matches/{m}" for m in found["matches"]]
@@ -56,8 +56,8 @@ def test_the_demo_has_its_story(app, demo):
     assert any("Your word" in words(client.get(f"/matches/{m}")) for m in found["matches"])
     builder_page = words(client.get("/builder"))
     assert "Your Drafts" in builder_page and "Junior BI Analyst" in builder_page and "Operations Coordinator" in builder_page
-    assert "Practice Board" in words(client.get("/find"))
-    assert "Hire Wire tracker" in words(client.get("/settings"))
+    assert "Practice Board" in words(client.get("/jobs/discover"))
+    assert "Hire Wire tracker" in words(client.get("/settings/developer"))
     compare = words(client.get("/jobs/compare"))
     assert "in both" in compare
     lab = words(client.get("/lab"))

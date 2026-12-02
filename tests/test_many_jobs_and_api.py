@@ -74,18 +74,18 @@ def test_compare_needs_two_jobs(user):
 
 def make_key(client):
     post(client, "/settings", {"action": "api_key_new", "key_name": "Job tracker"})
-    page = text(client.get("/settings"))
+    page = text(client.get("/settings/developer"))
     return re.search(r'value="(swak_[\w-]+)"', page).group(1)
 
 
 def test_a_key_is_shown_once_and_kept_only_as_a_hash(app, user):
     client, user_id = user
     key = make_key(client)
-    assert key not in text(client.get("/settings"))  # gone after the first look
+    assert key not in text(client.get("/settings/developer"))  # gone after the first look
     with app.app_context():
         row = db.session().scalar(select(ApiKey))
         assert row.user_id == user_id and row.key_hash == api.hash_key(key) and row.prefix == key[:11]
-    assert "Job tracker" in text(client.get("/settings"))
+    assert "Job tracker" in text(client.get("/settings/developer"))
     post(client, "/settings", {"action": "api_key_delete", "key_id": row.id})
     with app.app_context():
         assert db.session().scalar(select(ApiKey)) is None
@@ -167,5 +167,5 @@ def test_keys_have_an_hourly_limit(app, user, monkeypatch):
 
 def test_the_api_guide(user):
     client, _ = user
-    page = text(client.get("/api"))
+    page = text(client.get("/settings/developer"))
     assert "POST /api/v1/matches" in page and "http://localhost/api/v1/resumes" in page

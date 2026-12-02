@@ -19,20 +19,18 @@
   <div class="sidebar-menu" id="side-nav">
     <nav aria-label="Main">
       <ul class="side-links">
-        {{ link('home.index', 'Home', 'home', section == 'home') }}
+        {# Match History opens from Home ("Match history"), and Discover Jobs is a tab of Jobs, so they light those up. #}
+        {{ link('home.index', 'Home', 'home', section in ('home', 'matches')) }}
         {{ link('resumes.index', 'Resumes', 'resume', section == 'resumes') }}
         {{ link('builder.index', 'Resume Builder', 'sparkle', section == 'builder') }}
-        {{ link('jobs.index', 'Jobs', 'job', section == 'jobs') }}
-        {{ link('matches.index', 'Matches', 'match', section == 'matches') }}
-        {{ link('find.index', 'Find Jobs', 'find', section == 'find') }}
-        {{ link('api_docs.index', 'Swak API', 'api', section == 'api_docs') }}
+        {{ link('jobs.index', 'Jobs', 'job', section in ('jobs', 'find')) }}
         {% if g.user.is_admin or g.user.is_demo %}
         {{ link('lab.index', 'Quality Lab', 'lab', section == 'lab') }}
         {% endif %}
         {% if g.user.is_admin %}
         {{ link('admin.index', 'Admin', 'admin', section == 'admin') }}
         {% endif %}
-        {{ link('settings.index', 'Settings', 'settings', section == 'settings') }}
+        {{ link('settings.index', 'Settings', 'settings', section in ('settings', 'api_docs')) }}
       </ul>
     </nav>
     <a class="sidebar-foot" href="{{ url_for('settings.index') }}">

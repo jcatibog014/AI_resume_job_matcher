@@ -1,0 +1,7 @@
+{# Jobs has two tabs: the jobs you saved, and Discover Jobs (searching free job sites). #}
+<nav aria-label="Jobs">
+  <ul class="tabs">
+    <li><a href="{{ url_for('jobs.index') }}"{% if request.endpoint == 'jobs.index' %} aria-current="page"{% endif %}>My Saved Jobs</a></li>
+    <li><a href="{{ url_for('find.index') }}"{% if request.endpoint == 'find.index' %} aria-current="page"{% endif %}>Discover Jobs</a></li>
+  </ul>
+</nav>

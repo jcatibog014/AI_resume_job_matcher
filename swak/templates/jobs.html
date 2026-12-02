@@ -8,6 +8,7 @@
     {% if has_page('jobs.compare') and items|length > 1 %}<a class="button button-quiet" href="{{ url_for('jobs.compare', resume=fit_resume.id if fit_resume else None) }}">{{ icon('compare') }} Compare</a>{% endif %}
     <a class="button" href="{{ url_for('jobs.new') }}">{{ icon('plus') }} Add a job</a>
   {% endcall %}
+  {% include "_jobs_tabs.html" %}
   {% if items %}
     {% if fit_resumes %}
       <form method="get" class="fit-for">
@@ -38,8 +39,8 @@
               <td class="hide-small">{{ job.created_at|short_day }}</td>
               {% if ranked %}
                 <td class="col-action">
-                  {% if row.match %}<a href="{{ url_for('matches.show', match_id=row.match.id) }}">Open</a>
-                  {% else %}<a href="{{ url_for('matches.new', resume=fit_resume.id, job=job.id) }}">Match</a>{% endif %}
+                  {% if row.match %}<a class="button button-quiet button-small" href="{{ url_for('matches.show', match_id=row.match.id) }}">Open match {{ icon('arrow', 14) }}</a>
+                  {% else %}<a class="button button-small" href="{{ url_for('matches.new', resume=fit_resume.id, job=job.id) }}">Match {{ icon('arrow', 14) }}</a>{% endif %}
                 </td>
               {% endif %}
             </tr>

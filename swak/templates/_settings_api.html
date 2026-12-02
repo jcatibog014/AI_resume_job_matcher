@@ -1,8 +1,8 @@
 {% from "_macros.html" import csrf, field %}
 {% from "_icons.html" import icon %}
 <section class="card" id="api-keys">
-  <h2>API Keys</h2>
-  <p class="muted">Keys let your other apps use the <a href="{{ url_for('api_docs.index') }}">Swak API</a>. A key can do what your account can, so keep it secret.</p>
+  <h3>API Keys</h3>
+  <p class="muted">Keys let your other apps use the Swak API (the guide is below). A key can do what your account can, so keep it secret.</p>
   {% if new_api_key %}
     <div class="new-key" role="status">
       <p><strong>Your new key.</strong> Copy it now: Swak only keeps a scrambled copy, so it can't show it again.</p>

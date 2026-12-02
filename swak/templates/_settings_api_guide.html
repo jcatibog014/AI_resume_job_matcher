@@ -1,0 +1,63 @@
+{# The Swak API guide, in fold-out sections so the page stays short. #}
+<section class="card api-guide" id="api-guide">
+  <h3>How to Use the Swak API</h3>
+  <p class="muted">Your other apps can send Swak a resume and a job, and get back the score and every skill with its proof, as JSON. It is the same match as on this site, with the same daily turns. Send your key in every request: <code>Authorization: Bearer swak_...</code> ({{ per_hour }} requests an hour per key). Errors come back as <code>{"error": "..."}</code>.</p>
+
+  <details class="accordion">
+    <summary>1. List your resumes</summary>
+    <div class="accordion-body">
+      <p><code>GET /api/v1/resumes</code> lists your resumes with their ids.</p>
+      <pre class="code-block"><code>curl {{ base }}/api/v1/resumes \
+  -H "Authorization: Bearer swak_YOUR_KEY"</code></pre>
+    </div>
+  </details>
+
+  <details class="accordion">
+    <summary>2. Start a match</summary>
+    <div class="accordion-body">
+      <p><code>POST /api/v1/matches</code> with JSON. The resume: <code>resume_id</code> or <code>resume_text</code>. The job: <code>job_text</code> (with optional <code>job_title</code>, <code>company</code>, <code>location</code>, <code>job_url</code>), or only <code>job_url</code> to import the job page. It answers <code>202</code> at once; a match takes about a minute.</p>
+      <pre class="code-block"><code>curl -X POST {{ base }}/api/v1/matches \
+  -H "Authorization: Bearer swak_YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"resume_id": 3, "job_text": "Data Analyst\nRequirements\n- SQL and Python ..."}'
+
+{"id": 12, "status": "queued", "url": "{{ base }}/api/v1/matches/12", "page": "{{ base }}/matches/12"}</code></pre>
+    </div>
+  </details>
+
+  <details class="accordion">
+    <summary>3. Read the match</summary>
+    <div class="accordion-body">
+      <p><code>GET /api/v1/matches/&lt;id&gt;</code> gives the status, the score and verdict, the breakdown (the same rows as Why This Score), each skill with its fit, reason and line quotes, and your extra strengths. Ask again until <code>status</code> is <code>ready</code> or <code>needs_review</code>.</p>
+      <pre class="code-block"><code>{"id": 12, "status": "ready", "score": 70, "verdict": "Good fit",
+ "breakdown": {"earned": 10.5, "possible": 15, "skills_percent": 70, "penalty": 0, "rows": [...]},
+ "skills": [{"skill": "SQL", "importance": "must", "fit": "have", "decided_by": "catalog",
+             "reason": "Your resume names SQL.",
+             "job_evidence": [{"line": 11, "quote": "Strong SQL"}],
+             "resume_evidence": [{"line": 8, "quote": "Wrote SQL queries"}]}, ...],
+ "extra_strengths": ["PostgreSQL", "pandas"], "page": "{{ base }}/matches/12"}</code></pre>
+    </div>
+  </details>
+
+  <details class="accordion">
+    <summary>4. The whole thing in Python</summary>
+    <div class="accordion-body">
+      <pre class="code-block"><code>import time
+import requests
+
+KEY = "swak_YOUR_KEY"
+headers = {"Authorization": f"Bearer {KEY}"}
+
+started = requests.post("{{ base }}/api/v1/matches", headers=headers,
+                        json={"resume_id": 3, "job_url": "https://www.example.com/jobs/data-analyst"}).json()
+while True:
+    result = requests.get(started["url"], headers=headers).json()
+    if result["status"] not in ("queued", "running"):
+        break
+    time.sleep(5)
+print(result["score"], result["verdict"])
+for skill in result["skills"]:
+    print(skill["fit"], skill["skill"], "-", skill["reason"])</code></pre>
+    </div>
+  </details>
+</section>
