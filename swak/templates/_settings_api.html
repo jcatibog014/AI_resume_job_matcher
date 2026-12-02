@@ -1,0 +1,35 @@
+{% from "_macros.html" import csrf, field %}
+{% from "_icons.html" import icon %}
+<section class="card" id="api-keys">
+  <h2>API Keys</h2>
+  <p class="muted">Keys let your other apps use the <a href="{{ url_for('api_docs.index') }}">Swak API</a>. A key can do what your account can, so keep it secret.</p>
+  {% if new_api_key %}
+    <div class="new-key" role="status">
+      <p><strong>Your new key.</strong> Copy it now: Swak only keeps a scrambled copy, so it can't show it again.</p>
+      <div class="code-row">
+        <input class="recovery-code key-code" id="new-api-key" type="text" value="{{ new_api_key }}" readonly aria-label="New API key">
+        <button class="button button-quiet" type="button" data-copy="new-api-key" hidden>{{ icon('copy') }} Copy</button>
+      </div>
+    </div>
+  {% endif %}
+  {% if api_keys %}
+    <ul class="mini-list key-list">
+      {% for key in api_keys %}
+        <li>
+          <span><strong>{{ key.name }}</strong> <code>{{ key.prefix }}...</code><small> made {{ key.created_at|short_day }}, {{ ('last used ' ~ key.last_used_at|ago) if key.last_used_at else 'never used' }}</small></span>
+          <form method="post" data-confirm="Delete the key &quot;{{ key.name }}&quot;? Apps using it stop working.">
+            {{ csrf() }}<input type="hidden" name="action" value="api_key_delete"><input type="hidden" name="key_id" value="{{ key.id }}">
+            <button class="link-button danger" type="submit">Delete</button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+  {% if api_keys|length < max_keys %}
+    <form method="post" class="row-form">
+      {{ csrf() }}<input type="hidden" name="action" value="api_key_new">
+      {{ field('key_name', 'Name of the new key', hint='Like "Job tracker"', attrs='maxlength="60" required') }}
+      <button class="button" type="submit">{{ icon('key') }} Make a key</button>
+    </form>
+  {% endif %}
+</section>

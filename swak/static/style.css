@@ -662,3 +662,45 @@ summary.chip-button::-webkit-details-marker { display: none; }
 .result-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: auto; padding-top: .5rem; }
 .fit-chip-missing { background: var(--missing); border-color: var(--missing-edge); border-style: dashed; }
 .fit-chip-have { background: var(--have); border-color: var(--have-edge); }
+
+/* ---------- One resume, many jobs ---------- */
+.fit-for { display: flex; align-items: center; gap: .6rem; margin: 0 0 1rem; flex-wrap: nowrap; }
+.fit-for label { font-weight: 700; white-space: nowrap; }
+.fit-for select { max-width: 24rem; min-width: 0; }
+.guess-tag { display: inline-flex; font-size: .8125rem; font-weight: 700; padding: .1rem .6rem; border-radius: 999px; white-space: nowrap;
+             color: var(--muted); border: 1.5px dashed var(--control-border); }
+.col-fit { width: 1%; white-space: nowrap; }
+.col-action { width: 1%; white-space: nowrap; text-align: right; }
+.col-action a { font-weight: 700; }
+.table-note { margin-top: .6rem; }
+.compare-form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: flex-end; margin-bottom: 1rem; }
+.compare-form .field { flex: 1 1 14rem; min-width: 0; }
+.compare-form select { max-width: none; }
+.compare-heads { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); }
+.compare-heads .card + .card { margin-top: 0; }
+.compare-head { display: flex; gap: .9rem; align-items: flex-start; }
+.compare-head h2 { font-size: 1.15rem; margin: 0 0 .2rem; }
+.compare-head p { margin: 0 0 .4rem; }
+.compare-letter { flex: none; width: 2.2rem; height: 2.2rem; border-radius: 50%; display: grid; place-items: center; font-weight: 700;
+                  background: var(--accent); color: var(--on-accent); }
+.compare-summary { margin: 1rem 0 .6rem; font-weight: 600; }
+.ask, .you { display: inline-flex; font-size: .8125rem; font-weight: 700; padding: .05rem .55rem; border-radius: 999px; white-space: nowrap; }
+.ask-must { background: var(--accent-soft); color: var(--link); }
+.ask-nice { background: var(--surface-2); color: var(--muted); }
+.you-have { background: var(--have); color: var(--piece-ink); border: 1px solid var(--have-edge); }
+.you-related { background: var(--related); color: var(--piece-ink); border: 1px solid var(--related-edge); }
+.you-missing { background: var(--missing); color: var(--piece-ink); border: 1px dashed var(--missing-edge); }
+
+/* ---------- The Swak API ---------- */
+.api-doc { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+.api-doc .card + .card { margin-top: 0; }
+.api-doc p:last-child { margin-bottom: 0; }
+.code-block { margin: 0; padding: .9rem 1rem; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--rule);
+              overflow-x: auto; font-size: .85rem; line-height: 1.5; }
+.new-key { padding: .85rem 1rem; border-radius: var(--radius); background: var(--have); border: 1px solid var(--have-edge); margin-bottom: 1rem; color: var(--piece-ink); }
+.new-key p { margin: 0 0 .6rem; }
+.key-code { font-size: 1rem; max-width: 30rem; letter-spacing: 0; }
+.key-list code { font-size: .8125rem; }
+.key-list small { display: block; color: var(--muted); }
+.compare-table th, .compare-table td { padding-left: .5rem; padding-right: .5rem; }
+.compare-table td:first-child { overflow-wrap: anywhere; }

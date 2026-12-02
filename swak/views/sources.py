@@ -51,6 +51,23 @@ def existing_job(s, user, url):
 
 # ---------- Import from a link ----------
 
+def import_job(s, user, url, source_kind="link"):
+    """Fetch a job page and save it as a job. Returns (document, what was found); raises FetchProblem.
+    The caller commits. (Tests put a fake fetcher on app.extensions["http_get"] and ["resolver"].)"""
+    html, final_url = job_links.fetch(url, get=current_app.extensions.get("http_get") or job_links.requests.get,
+                                      resolver=current_app.extensions.get("resolver") or job_links.resolve)
+    found = job_links.read_posting(html, final_url)
+    try:
+        parsed = parsing.parse_text(found.get("text", ""), "job")
+    except parsing.ParseProblem:
+        raise job_links.FetchProblem("Swak couldn't find the job description on that page. "
+                                     "Copy it from the page and paste it instead.") from None
+    document = documents.save(s, user, "job", parsed, title=found.get("title"), company=found.get("company"),
+                              location=found.get("location"), url=url, source_kind=source_kind,
+                              source_name=found.get("site"))
+    return document, found
+
+
 @bp.post("/jobs/import")
 @login_required
 def import_link():
@@ -75,18 +92,10 @@ def import_link():
         flash("You saved this job already.")
         return redirect(url_for("jobs.show", document_id=same.id))
     try:
-        html, final_url = job_links.fetch(url, get=current_app.extensions.get("http_get") or job_links.requests.get,
-                                          resolver=current_app.extensions.get("resolver") or job_links.resolve)
-        found = job_links.read_posting(html, final_url)
-        parsed = parsing.parse_text(found.get("text", ""), "job")
+        document, found = import_job(s, g.user, url)
     except job_links.FetchProblem as problem:
         flash(str(problem), "error")
         return back
-    except parsing.ParseProblem:
-        flash("Swak couldn't find the job description on that page. Copy it from the page and paste it below.", "error")
-        return back
-    document = documents.save(s, g.user, "job", parsed, title=found.get("title"), company=found.get("company"),
-                              location=found.get("location"), url=url, source_kind="link", source_name=found.get("site"))
     s.commit()
     how = "its job details" if found.get("structured") else "the page's text"
     flash(f"Imported from {found.get('site')}, using {how}. Check it below, then read its skills.")

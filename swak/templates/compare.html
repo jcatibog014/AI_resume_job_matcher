@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_head, csrf, empty %}
+{% from "_icons.html" import icon %}
+{% from "_score.html" import score_tag %}
+{% block title %}Compare Jobs - {{ APP_NAME }}{% endblock %}
+{% block content %}
+  {{ page_head('Compare Jobs', back=url_for('jobs.index'), back_label='Jobs') }}
+  {% if jobs|length < 2 %}
+    {% call empty('Add Another Job', 'Compare shows two saved jobs side by side, skill by skill.') %}
+      <a class="button" href="{{ url_for('jobs.new') }}">{{ icon('plus') }} Add a job</a>
+    {% endcall %}
+  {% else %}
+    <form method="get" class="card compare-form">
+      <label class="field"><span class="field-label">Job A</span>
+        <select name="a">{% for j in jobs %}<option value="{{ j.id }}"{% if job_a and j.id == job_a.id %} selected{% endif %}>{{ j.title }}{% if j.company %} at {{ j.company }}{% endif %}</option>{% endfor %}</select></label>
+      <label class="field"><span class="field-label">Job B</span>
+        <select name="b">{% for j in jobs %}<option value="{{ j.id }}"{% if job_b and j.id == job_b.id %} selected{% endif %}>{{ j.title }}{% if j.company %} at {{ j.company }}{% endif %}</option>{% endfor %}</select></label>
+      <label class="field"><span class="field-label">Your resume</span>
+        <select name="resume">{% for r in resumes %}<option value="{{ r.id }}"{% if resume and r.id == resume.id %} selected{% endif %}>{{ r.title }}</option>{% else %}<option value="">No resume yet</option>{% endfor %}</select></label>
+      <button class="button" type="submit">{{ icon('compare') }} Compare</button>
+    </form>
+
+    {% if job_a and job_b and job_a.id == job_b.id %}
+      <p class="notice-line">Choose two different jobs.</p>
+    {% elif unread %}
+      <div class="card">
+        <h2>Read Their Skills First</h2>
+        <p class="muted">Compare uses the skills each job asks for. These jobs haven't been read yet:</p>
+        <ul class="mini-list">
+          {% for job in unread %}
+            <li><a href="{{ url_for('jobs.show', document_id=job.id) }}">{{ job.title }}</a>
+              <form method="post" action="{{ url_for('reading.start', document_id=job.id) }}">{{ csrf() }}<button class="button button-small" type="submit">{{ icon('sparkle', 14) }} Read the skills</button></form></li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% elif table %}
+      <div class="compare-heads">
+        {% for job, letter in ((job_a, 'A'), (job_b, 'B')) %}
+          <div class="card compare-head">
+            <span class="compare-letter">{{ letter }}</span>
+            <div>
+              <h2><a href="{{ url_for('jobs.show', document_id=job.id) }}">{{ job.title }}</a></h2>
+              <p class="muted">{{ job.company or 'Company not given' }}{% if job.location %} · {{ job.location }}{% endif %}</p>
+              {% set m = scores.get(job.id) %}
+              {% if m and m.score is not none %}{{ score_tag(m, verdict) }}
+              {% elif resume %}<a href="{{ url_for('matches.new', resume=resume.id, job=job.id) }}">Match with your resume</a>{% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+      <p class="compare-summary">{{ plural(table.shared, 'skill') }} in both, {{ table.only_a }} only in A, {{ table.only_b }} only in B. <span class="muted">Must = a must-have, Nice = nice to have.</span></p>
+      <div class="table-wrap card table-card">
+        <table class="table compare-table">
+          <thead><tr><th>Skill</th><th>Job A</th><th>Job B</th><th>You</th></tr></thead>
+          <tbody>
+            {% for row in table.rows %}
+              <tr>
+                <td>{{ row.skill }}</td>
+                {% for side in (row.a, row.b) %}
+                  <td>{% if side == 'must' %}<span class="ask ask-must" title="Must-have">Must</span>{% elif side == 'nice' %}<span class="ask ask-nice" title="Nice to have">Nice</span>{% else %}<span class="muted">-</span>{% endif %}</td>
+                {% endfor %}
+                <td><span class="you you-{{ row.you }}">{{ {'have': 'Have', 'related': 'Related', 'missing': 'Missing'}[row.you] }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="muted small table-note">"You" compares by name with {{ ('"' ~ resume.title ~ '"') if resume else 'your resume' }}; open a match for Claude's judgement of the rest.</p>
+    {% endif %}
+  {% endif %}
+{% endblock %}

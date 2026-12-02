@@ -15,6 +15,8 @@ from flask import Blueprint, flash, g, redirect, render_template, request, url_f
 from .. import auth, db, documents, parsing
 
 extras = {"resume": [], "job": []}
+# Later stages add to a list page: function(s, user, items) -> dict of template values.
+list_values = {"resume": [], "job": []}
 # Later stages add other ways to bring a job in, shown on the New Job page: template names.
 new_job_ways = []
 
@@ -36,7 +38,12 @@ def make_blueprint(role):
     @auth.login_required
     def index():
         s = db.session()
-        return render_template(f"{name}.html", items=documents.listing(s, g.user, role), role=role)
+        items = documents.listing(s, g.user, role)
+        values = {}
+        for values_of in list_values[role]:
+            values.update(values_of(s, g.user, items))
+        from .. import match
+        return render_template(f"{name}.html", items=items, role=role, verdict=match.verdict, **values)
 
     @bp.route("/new", methods=["GET", "POST"])
     @auth.login_required

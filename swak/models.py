@@ -299,3 +299,16 @@ class SearchCache(Base):
     key: Mapped[str] = mapped_column(String(200), primary_key=True)  # provider:query:location
     results: Mapped[list] = mapped_column(JSON, default=list)
     fetched_at: Mapped[datetime] = mapped_column(DateTime, index=True)
+
+
+class ApiKey(Base):
+    """A key for the Swak API (api.py). Only a SHA-256 of the key is kept: it is shown once, when made."""
+    __tablename__ = "api_keys"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(60))
+    prefix: Mapped[str] = mapped_column(String(16))          # "swak_Ab3dE6", shown so people can tell keys apart
+    key_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime)
