@@ -21,8 +21,8 @@
       <ul class="side-links">
         {# Match History opens from Home ("Match history"), and Discover Jobs is a tab of Jobs, so they light those up. #}
         {{ link('home.index', 'Home', 'home', section in ('home', 'matches')) }}
-        {{ link('resumes.index', 'Resumes', 'resume', section == 'resumes') }}
-        {{ link('builder.index', 'Resume Builder', 'sparkle', section == 'builder') }}
+        {# The Resume Builder is part of Resumes (its button on the Resumes page), so it lights up Resumes. #}
+        {{ link('resumes.index', 'Resumes', 'resume', section in ('resumes', 'builder')) }}
         {{ link('jobs.index', 'Jobs', 'job', section in ('jobs', 'find')) }}
         {% if g.user.is_admin %}
         {{ link('admin.index', 'Admin', 'admin', section == 'admin') }}

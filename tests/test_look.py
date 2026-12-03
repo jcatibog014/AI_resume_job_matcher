@@ -115,8 +115,14 @@ def test_the_menu_is_short_and_jobs_has_two_tabs(demo):
     client, _ = demo
     page = text(client.get("/jobs"))
     menu = page.split('aria-label="Main"')[1].split("</nav>")[0]
-    for gone in (">Matches<", ">Find Jobs<", ">Swak API<"):
+    for gone in (">Matches<", ">Find Jobs<", ">Swak API<", ">Resume Builder<", ">Quality Lab<"):
         assert gone not in menu
+    # The Resume Builder is part of Resumes: Resumes lights up, and the builder links back to it.
+    builder = text(client.get("/builder"))
+    builder_menu = builder.split('aria-label="Main"')[1].split("</nav>")[0]
+    assert 'href="/resumes" aria-current="page"' in builder_menu and ">Resume Builder<" not in builder_menu
+    assert 'class="back-link" href="/resumes"' in builder
+    assert 'href="/builder"' in text(client.get("/resumes"))
     assert ">My Saved Jobs</a>" in page and ">Discover Jobs</a>" in page
     discover = text(client.get("/jobs/discover"))
     assert 'aria-current="page">Discover Jobs' in discover

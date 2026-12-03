@@ -66,7 +66,7 @@ For each missing skill, Swak gives a tip: how to **show** it (a better way to wr
 
 ### Resume Builder
 
-Swak can also **write your resume** for the job you want:
+Swak can also **write your resume** for the job you want. Open **Resumes** and press **Resume Builder**:
 
 - **Improve for a job:** pick one of your resumes and a saved job (or just type a job title, like "Data Analyst"). Claude writes a new version for that job. Your original stays as it is.
 - **Create from scratch:** no resume yet? Answer a short form about your jobs, schooling and skills, and Claude writes your first resume.
