@@ -24,13 +24,11 @@
         {{ link('resumes.index', 'Resumes', 'resume', section == 'resumes') }}
         {{ link('builder.index', 'Resume Builder', 'sparkle', section == 'builder') }}
         {{ link('jobs.index', 'Jobs', 'job', section in ('jobs', 'find')) }}
-        {% if g.user.is_admin or g.user.is_demo %}
-        {{ link('lab.index', 'Quality Lab', 'lab', section == 'lab') }}
-        {% endif %}
         {% if g.user.is_admin %}
         {{ link('admin.index', 'Admin', 'admin', section == 'admin') }}
         {% endif %}
-        {{ link('settings.index', 'Settings', 'settings', section in ('settings', 'api_docs')) }}
+        {# The Quality Lab is in Settings, for the admin. #}
+        {{ link('settings.index', 'Settings', 'settings', section in ('settings', 'api_docs', 'lab')) }}
       </ul>
     </nav>
     <a class="sidebar-foot" href="{{ url_for('settings.index') }}">

@@ -1,9 +1,12 @@
-{% extends "base.html" %}
+{% extends "_lab_base.html" %}
 {% from "_macros.html" import page_head %}
 {% from "_icons.html" import icon %}
 {% block title %}Run Details - {{ APP_NAME }}{% endblock %}
-{% block content %}
-  {{ page_head('Run Details', back=url_for('lab.index'), back_label='Quality Lab') }}
+{% block lab_head %}
+  <a class="back-link" href="{{ url_for('lab.index') }}">&larr; Quality Lab</a>
+  <h2 class="settings-title">Run Details</h2>
+{% endblock %}
+{% block lab %}
   <div class="lab-run">
     <section class="card">
       <h2>What Happened</h2>

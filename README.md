@@ -116,7 +116,7 @@ Your other apps can use Swak too. Go to **Settings > Developer** and make a key.
 
 ## The Quality Lab
 
-How good is Claude's work? The Quality Lab shows every run: how many tries, which problems the checks found, and what it cost. The **Test Set** has 8 resume and job pairs with known right answers. Run it to compare two prompts or two models. (Only the site's admin can run it with real Claude calls.)
+How good is Claude's work? The Quality Lab is a tool for the person who runs Swak, so only the **admin** sees it, in **Settings > Quality Lab**. Job seekers and the demo don't see it. It shows every run: how many tries, which problems the checks found, and what it cost. The **Test Set** has 8 resume and job pairs with known right answers. Run it to compare two prompts or two models.
 
 ![The test set](docs/screenshots/lab-tests.png)
 

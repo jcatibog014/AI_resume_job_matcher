@@ -14,13 +14,12 @@ Each Try Demo click builds all of this (it takes well under a second).
 """
 import hashlib
 import secrets
-import time
 from datetime import timedelta
 
 from flask import current_app
 
-from . import documents, evals, extract, llm, match, parsing, practice, practice_advice, practice_match, review, runs
-from .models import ApiKey, EvalRun, Match
+from . import documents, extract, llm, match, parsing, practice, practice_advice, practice_match, review, runs
+from .models import ApiKey, Match
 
 DATA_RESUME = """BEA SANTOS
 Pasig City, Metro Manila | bea.santos@example.com | 0917 555 0142
@@ -339,7 +338,6 @@ def fill(s, me, moment):
 
     _builder_drafts(s, app, me, resumes, jobs, moment)
     _api_key(s, me, moment)
-    _lab_runs(s, me, moment)
     s.commit()
 
 
@@ -414,22 +412,3 @@ def _api_key(s, me, moment):
     s.add(ApiKey(user_id=me.id, name="Hire Wire tracker", prefix=key[:11],
                  key_hash=hashlib.sha256(key.encode()).hexdigest(),
                  created_at=moment - timedelta(days=3), last_used_at=moment - timedelta(hours=2)))
-
-
-def _lab_runs(s, me, moment):
-    """Two sample test-set runs: v1 (the plain reader) and v2 (with the hand-written judgements)."""
-    for version, answer, days in (("v1", practice_only, 6), ("v2", sample_answer, 2)):
-        results = []
-        for case in evals.CASES:
-            began = time.perf_counter()
-            result = evals.score(case, evals.run_case(client(answer), runs.current_model(s), version, case))
-            result["seconds"] = round(time.perf_counter() - began, 2)
-            results.append(result)
-        at = moment - timedelta(days=days)
-        s.add(EvalRun(user_id=me.id, prompt_version=version, model=runs.current_model(s), sample=True, status="done",
-                      results=results, summary=evals.summary(results), created_at=at, started_at=at,
-                      finished_at=at + timedelta(minutes=3)))
-
-
-def practice_only(messages, shape):
-    return practice.answer(shape, messages)

@@ -1,8 +1,11 @@
-{% extends "base.html" %}
+{% extends "_lab_base.html" %}
 {% from "_macros.html" import page_head %}
 {% block title %}Test Run - Quality Lab - {{ APP_NAME }}{% endblock %}
-{% block content %}
-  {{ page_head('Test Run Details', back=url_for('lab.tests'), back_label='Test Set') }}
+{% block lab_head %}
+  <a class="back-link" href="{{ url_for('lab.tests') }}">&larr; Test Set</a>
+  <h2 class="settings-title">Test Run Details</h2>
+{% endblock %}
+{% block lab %}
   <p class="doc-facts">
     <span>Prompt {{ run.prompt_version }}</span>
     <span>{{ 'Sample (not made by Claude)' if run.sample else 'Practice (no API key)' if run.practice else model.label }}</span>

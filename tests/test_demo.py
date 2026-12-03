@@ -3,7 +3,7 @@
 from sqlalchemy import select
 
 from swak import db
-from swak.models import Document, Draft, EvalRun, Match, Run, Skill, UsageEntry
+from swak.models import Document, Draft, Match, Run, Skill, UsageEntry
 
 from .conftest import text, words
 
@@ -21,7 +21,6 @@ def ids(app, user_id):
             "job": next(d.id for d in docs if d.role == "job"),
             "matches": [m.id for m in matches],
             "run": s.scalar(select(Run.id).where(Run.user_id == user_id)),
-            "eval": s.scalar(select(EvalRun.id).where(EvalRun.user_id == user_id)),
             "skill": s.scalar(select(Skill.id).join(Document).where(Document.user_id == user_id)),
             "draft": s.scalar(select(Draft.id).where(Draft.user_id == user_id, Draft.mode == "improve")),
         }
@@ -31,8 +30,7 @@ def test_every_page_of_the_demo_shows_an_example(app, demo):
     client, user_id = demo
     found = ids(app, user_id)
     pages = ["/home", "/resumes", f"/resumes/{found['resume']}", "/jobs", f"/jobs/{found['job']}", "/jobs/new",
-             "/resumes/new", "/matches", "/matches/new", "/jobs/discover", "/jobs/compare", "/settings/account", "/settings/preferences", "/settings/browser-button", "/settings/developer", "/settings/usage", "/settings/danger", "/lab",
-             "/lab/problems", "/lab/tests", f"/lab/tests/{found['eval']}", f"/lab/runs/{found['run']}",
+             "/resumes/new", "/matches", "/matches/new", "/jobs/discover", "/jobs/compare", "/settings/account", "/settings/preferences", "/settings/browser-button", "/settings/developer", "/settings/usage", "/settings/danger",
              f"/skills/{found['skill']}/edit", "/builder", "/builder/improve", "/builder/create",
              f"/builder/{found['draft']}", f"/builder/{found['draft']}/print"] + [f"/matches/{m}" for m in found["matches"]]
     for page in pages:
@@ -60,10 +58,7 @@ def test_the_demo_has_its_story(app, demo):
     assert "Hire Wire tracker" in words(client.get("/settings/developer"))
     compare = words(client.get("/jobs/compare"))
     assert "in both" in compare
-    lab = words(client.get("/lab"))
-    assert "Fixed by a repair turn" in lab and "Sample" in lab
-    tests = text(client.get("/lab/tests"))
-    assert tests.count("Sample") >= 2 and "v2" in tests
+    assert client.get("/settings/lab").status_code == 404  # the Quality Lab is for the admin
 
 
 def test_the_demo_costs_nothing_and_is_marked_sample(app, demo):

@@ -1,0 +1,12 @@
+{# The Settings menu. `pages` is settings.PAGES and `page` the open one; the admin also gets the Quality Lab. #}
+{% from "_icons.html" import icon %}
+<nav class="settings-menu" aria-label="Settings">
+  <ul>
+    {% for name, label, icon_name in pages %}
+      {% if name == 'danger' and g.user.is_admin %}
+        <li><a href="{{ url_for('lab.index') }}"{% if page == 'lab' %} aria-current="page"{% endif %}>{{ icon('lab') }} <span>Quality Lab</span></a></li>
+      {% endif %}
+      <li><a href="{{ url_for('settings.page', name=name) }}"{% if name == page %} aria-current="page"{% endif %}{% if name == 'danger' %} class="danger-link"{% endif %}>{{ icon(icon_name) }} <span>{{ label }}</span></a></li>
+    {% endfor %}
+  </ul>
+</nav>

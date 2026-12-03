@@ -1,4 +1,5 @@
-"""The Quality Lab (admin, and the demo's samples): runs, problems, and the test set."""
+"""The Quality Lab, in Settings for the admin only: runs, problems, and the test set.
+It is a tool for whoever runs Swak (how well Claude reads and judges), not for job seekers."""
 import json
 
 from flask import Blueprint, abort, current_app, flash, g, jsonify, redirect, render_template, request, url_for
@@ -8,6 +9,7 @@ from .. import db, evals, lab, llm, pricing, runs
 from ..auth import login_required
 from ..dates import utcnow
 from ..models import Document, EvalRun, Run
+from .settings import PAGES
 
 bp = Blueprint("lab", __name__)
 TABS = (("lab.index", "Runs"), ("lab.problems", "Problems"), ("lab.tests", "Test Set"))
@@ -16,23 +18,31 @@ TABS = (("lab.index", "Runs"), ("lab.problems", "Problems"), ("lab.tests", "Test
 @bp.before_request
 @login_required
 def lab_users_only():
-    """The Lab is for the admin (who runs the site) and for the demo (to show what it looks like)."""
-    if not (g.user.is_admin or g.user.is_demo):
+    """The Lab is for the admin (who runs the site); everyone else is told it doesn't exist."""
+    if not g.user.is_admin:
         abort(404)
 
 
 def tab_data():
-    return {"tabs": TABS, "here": request.endpoint}
+    # The Lab shows inside Settings, so it needs the Settings menu (with "lab" as the open page).
+    return {"tabs": TABS, "here": request.endpoint, "pages": PAGES, "page": "lab"}
 
 
-@bp.get("/lab")
+@bp.get("/lab", defaults={"rest": ""})
+@bp.get("/lab/<path:rest>")
+def old_address(rest):
+    """The Lab used to be at /lab, in the menu."""
+    return redirect("/settings/lab" + ("/" + rest if rest else ""))
+
+
+@bp.get("/settings/lab")
 def index():
     s = db.session()
     return render_template("lab_runs.html", runs=lab.recent_runs(s, g.user), totals=lab.totals(s, g.user),
                            problems=lab.problem_counts(s, g.user), kinds=lab.KIND_WORDS, **tab_data())
 
 
-@bp.get("/lab/runs/<int:run_id>")
+@bp.get("/settings/lab/runs/<int:run_id>")
 def run(run_id):
     s = db.session()
     found = s.get(Run, run_id)
@@ -51,7 +61,7 @@ def run(run_id):
                            kinds=lab.KIND_WORDS, **tab_data())
 
 
-@bp.get("/lab/problems")
+@bp.get("/settings/lab/problems")
 def problems():
     s = db.session()
     return render_template("lab_problems.html", groups=lab.problem_groups(s, g.user), layers=lab.LAYERS, **tab_data())
@@ -64,7 +74,7 @@ def eval_runs(s):
     return s.scalars(query).all()
 
 
-@bp.get("/lab/tests")
+@bp.get("/settings/lab/tests")
 def tests():
     s = db.session()
     evals.expire_stale(s, utcnow())
@@ -78,11 +88,9 @@ def tests():
                            running=any(r.status in ("queued", "running") for r in found), **tab_data())
 
 
-@bp.post("/lab/tests")
+@bp.post("/settings/lab/tests")
 def start_tests():
     app = current_app._get_current_object()
-    if not g.user.is_admin and not llm.is_practice(app):
-        abort(403, "Only the admin can run the test set: it costs real Claude calls.")
     s = db.session()
     try:
         found = evals.start(s, app, g.user, request.form.get("prompt_version", ""), request.form.get("model", ""), utcnow())
@@ -101,7 +109,7 @@ def load_eval(s, run_id):
     return found
 
 
-@bp.get("/lab/tests/<int:run_id>")
+@bp.get("/settings/lab/tests/<int:run_id>")
 def test_run(run_id):
     s = db.session()
     found = load_eval(s, run_id)
@@ -110,7 +118,7 @@ def test_run(run_id):
                            model=pricing.model(found.model), **tab_data())
 
 
-@bp.get("/lab/tests/<int:run_id>/status.json")
+@bp.get("/settings/lab/tests/<int:run_id>/status.json")
 def test_status(run_id):
     s = db.session()
     found = load_eval(s, run_id)

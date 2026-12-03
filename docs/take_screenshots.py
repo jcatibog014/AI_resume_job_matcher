@@ -1,4 +1,4 @@
-r"""Take the README's pictures (docs/screenshots/), all from Try the demo.
+r"""Take the README's pictures (docs/screenshots/): from Try the demo, and the Quality Lab as the admin.
 
 Start the app first, in its own window (--debug: the demo limit is off, and templates are
 read fresh), and let it run:
@@ -11,9 +11,19 @@ Then, in a second window (Playwright isn't in requirements.txt: borrow another p
     cd C:\Users\USER\Documents\Workspace\AI_resume_job_matcher
     ..\expense_tracker\.venv\Scripts\python docs\take_screenshots.py
 
-Every picture is the demo's sample data. tests/test_readme.py checks that the README shows each
-picture in docs/screenshots/, and nothing else.
+The Quality Lab is in Settings for the admin only, so its three pictures need an admin account on
+this local copy (make one with `.venv\Scripts\flask --app swak create-owner <name>`). Give its name
+and password in two environment variables before running (PowerShell):
+
+    $env:SWAK_ADMIN_USER = "<name>"; $env:SWAK_ADMIN_PASSWORD = "<password>"
+
+Without them the Lab pictures are left as they are. The admin sees the demo's runs (made a moment
+before by this script) and runs the test set once in practice mode (free) if it has none.
+
+Every other picture is the demo's sample data. tests/test_readme.py checks that the README shows
+each picture in docs/screenshots/, and nothing else.
 """
+import os
 import sys
 import time
 from pathlib import Path
@@ -59,6 +69,32 @@ def open_match(page, job_title):
     page.click(f".match-table a:has-text('{job_title}')")
     page.wait_for_load_state("networkidle")
     close_toasts(page)
+
+
+def lab_pictures(browser):
+    """The Quality Lab, as the admin (Settings > Quality Lab)."""
+    name, password = os.environ.get("SWAK_ADMIN_USER"), os.environ.get("SWAK_ADMIN_PASSWORD")
+    if not (name and password):
+        print("skipped the Quality Lab pictures: set SWAK_ADMIN_USER and SWAK_ADMIN_PASSWORD")
+        return
+    page = browser.new_page(viewport=DESKTOP, color_scheme="light")
+    go(page, "/login")
+    page.fill("input[name=username]", name)
+    page.fill("input[name=password]", password)
+    page.click("form button[type=submit]")
+    page.wait_for_load_state("networkidle")
+    go(page, "/settings/lab/tests")
+    if page.locator(".tests-layout table").count() == 0:
+        page.click("button:has-text('Run the test set')")
+        page.click("[data-confirm-ok]")
+        page.wait_for_url("**/settings/lab/tests/*")
+        go(page, "/settings/lab/tests")
+    shot(page, "lab-tests", full=True)
+    go(page, "/settings/lab")
+    shot(page, "lab-runs")
+    go(page, "/settings/lab/problems")
+    shot(page, "lab-problems")
+    page.close()
 
 
 def main():
@@ -120,13 +156,9 @@ def main():
         shot(page, "api", full=True)
         go(page, "/settings/usage")
         shot(page, "settings")
-        go(page, "/lab/tests")
-        shot(page, "lab-tests", full=True)
-        go(page, "/lab")
-        shot(page, "lab-runs")
-        go(page, "/lab/problems")
-        shot(page, "lab-problems")
         page.close()
+
+        lab_pictures(browser)
 
         page = browser.new_page(viewport=DESKTOP, color_scheme="dark")
         start_demo(page)
