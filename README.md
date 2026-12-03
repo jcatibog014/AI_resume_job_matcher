@@ -148,7 +148,7 @@ Settings has one page for each part: Account, Preferences (time zone and dark mo
 
 It works on phones too, and it has a dark mode (in Settings). On a phone:
 
-- Four tabs sit at the bottom of the screen and are always there: **Home, Resumes, Jobs and Profile**. Profile (your letter) opens Settings.
+- Four tabs sit at the bottom of the screen and are always there: **Home, Resumes, Jobs and Profile**. Profile (your letter) opens Settings. Its menu is one row: slide it sideways to see the rest.
 - Lists like Jobs and Match History show each row as a small card.
 - On a long match page, the buttons under the score jump to the skills, Close the Gaps and Why This Score.
 - Menus like "Change" open at the bottom of the screen, near your thumb. Tap the dark part of the page to close them.
@@ -179,7 +179,7 @@ It works on phones too, and it has a dark mode (in Settings). On a phone:
 | Pages | HTML, CSS, a little JavaScript | Every page also works without JavaScript |
 | Fonts | Fredoka, Nunito | Round and friendly |
 | Hosting | Render | Runs the website |
-| Checks | The tests (200 of them), pytest | They never call Claude or the internet |
+| Checks | The tests (201 of them), pytest | They never call Claude or the internet |
 
 ## Run It on Your PC
 
