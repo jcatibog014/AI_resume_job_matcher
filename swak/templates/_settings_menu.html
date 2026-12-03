@@ -1,9 +1,17 @@
 {# The Settings menu. `pages` is settings.PAGES and `page` the open one; the admin also gets the Quality Lab. #}
 {% from "_icons.html" import icon %}
+{% from "_macros.html" import avatar %}
+{# On phones Settings opens from the Profile tab, so it starts with who you are. #}
+<div class="profile-head">
+  {{ avatar(g.user) }}
+  <span class="who"><strong>{{ g.user.display_name }}</strong><small>{{ 'Demo account' if g.user.is_demo else '@' ~ g.user.username }}</small></span>
+</div>
 <nav class="settings-menu" aria-label="Settings">
   <ul>
     {% for name, label, icon_name in pages %}
       {% if name == 'danger' and g.user.is_admin %}
+        {# On phones the Admin page has no tab of its own, so it is here (the sidebar has it from 56rem). #}
+        <li class="below-sidebar"><a href="{{ url_for('admin.index') }}">{{ icon('admin') }} <span>Admin</span></a></li>
         <li><a href="{{ url_for('lab.index') }}"{% if page == 'lab' %} aria-current="page"{% endif %}>{{ icon('lab') }} <span>Quality Lab</span></a></li>
       {% endif %}
       <li><a href="{{ url_for('settings.page', name=name) }}"{% if name == page %} aria-current="page"{% endif %}{% if name == 'danger' %} class="danger-link"{% endif %}>{{ icon(icon_name) }} <span>{{ label }}</span></a></li>

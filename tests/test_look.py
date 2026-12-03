@@ -168,3 +168,24 @@ def test_phone_menus_open_as_a_sheet():
     phone = css[css.index("/* ---------- Phone view"):]
     assert ".fit-menu-body, .piece-menu-body { position: fixed;" in phone
     assert ".piece-actions .fit-menu-body { display: grid; }" in phone
+
+
+def test_phones_have_four_tabs_at_the_bottom(user, admin):
+    """Below 56rem there is no Menu button: Home, Resumes, Jobs and Profile sit in a bar at the bottom.
+    Settings is inside Profile (so are Admin and the Quality Lab, for the admin)."""
+    client, _ = user
+    page = text(client.get("/resumes"))
+    assert "data-menu-button" not in page and 'aria-label="Menu"' not in page
+    bar = page.split('<nav class="tab-bar" aria-label="Tabs">')[1].split("</nav>")[0]
+    assert [label for label in ("Home", "Resumes", "Jobs", "Profile") if f"<span>{label}</span>" in bar] == ["Home", "Resumes", "Jobs", "Profile"]
+    assert bar.count("<li>") == 4 and 'href="/resumes" aria-current="page"' in bar and 'href="/settings"' in bar
+    settings = text(client.get("/settings/account"))
+    tabs = settings.split('aria-label="Tabs"')[1].split("</nav>")[0]
+    assert 'href="/settings" aria-current="page"' in tabs
+    assert 'class="profile-head"' in settings and "Admin</span>" not in settings.split('aria-label="Settings"')[1]
+    admin_client, _ = admin
+    admin_settings = text(admin_client.get("/settings/account"))
+    assert '<li class="below-sidebar"><a href="/admin">' in admin_settings
+    admin_tabs = text(admin_client.get("/admin")).split('aria-label="Tabs"')[1].split("</nav>")[0]
+    assert 'href="/settings" aria-current="page"' in admin_tabs
+    assert "setUpMenu" not in (Path(__file__).parent.parent / "swak" / "static" / "app.js").read_text(encoding="utf-8")

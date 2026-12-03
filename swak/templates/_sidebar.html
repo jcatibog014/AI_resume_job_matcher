@@ -8,15 +8,19 @@
   <li><a href="{{ url_for(endpoint) }}"{% if here %} aria-current="page"{% endif %}>{{ icon(icon_name) }} <span>{{ label }}</span></a></li>
   {% endif %}
 {% endmacro %}
+{# One tab of the bottom bar (phones and small tablets): an icon over a short word. #}
+{% macro tab(endpoint, label, icon_name, here) %}
+  {% if has_page(endpoint) %}
+  <li><a href="{{ url_for(endpoint) }}"{% if here %} aria-current="page"{% endif %}><span class="tab-icon">{{ icon(icon_name, 22) }}</span><span>{{ label }}</span></a></li>
+  {% endif %}
+{% endmacro %}
+{# From 56rem: the sidebar menu. Below that only its top row (the logo) shows, and the tab bar under it does the menu's job. #}
 <aside class="sidebar">
   <div class="sidebar-top">
     <a class="logo" href="{{ url_for('home.index') }}">{{ logo(36) }} <span>{{ APP_NAME }}</span></a>
     {% if g.user.is_demo %}<span class="demo-tag" title="A sample account, deleted after 24 hours.">Demo</span>{% endif %}
-    <button class="menu-button" type="button" data-menu-button aria-expanded="false" aria-controls="side-nav" aria-label="Menu" hidden>
-      {{ icon('menu', 22) }}
-    </button>
   </div>
-  <div class="sidebar-menu" id="side-nav">
+  <div class="sidebar-menu">
     <nav aria-label="Main">
       <ul class="side-links">
         {# Match History opens from Home ("Match history"), and Discover Jobs is a tab of Jobs, so they light those up. #}
@@ -37,3 +41,13 @@
     </a>
   </div>
 </aside>
+{# Phones and small tablets (below 56rem, PR #9, the owner's request): four tabs always at the bottom of the screen.
+   Settings is inside Profile; for the admin, so are Admin and the Quality Lab. #}
+<nav class="tab-bar" aria-label="Tabs">
+  <ul>
+    {{ tab('home.index', 'Home', 'home', section in ('home', 'matches')) }}
+    {{ tab('resumes.index', 'Resumes', 'resume', section in ('resumes', 'builder')) }}
+    {{ tab('jobs.index', 'Jobs', 'job', section in ('jobs', 'find')) }}
+    <li><a href="{{ url_for('settings.index') }}"{% if section in ('settings', 'api_docs', 'lab', 'admin') %} aria-current="page"{% endif %}><span class="tab-icon">{{ avatar(g.user) }}</span><span>Profile</span></a></li>
+  </ul>
+</nav>
