@@ -4,7 +4,7 @@
 {% from "_score.html" import score_tag %}
 {% block title %}Resume Builder - {{ APP_NAME }}{% endblock %}
 {% block content %}
-  {{ page_head('Resume Builder') }}
+  {{ page_head('Resume Builder', back=url_for('resumes.index'), back_label='Resumes') }}
   <ul class="steps builder-start">
     <li class="step step-resume">
       <h2>Improve for a Job</h2>
