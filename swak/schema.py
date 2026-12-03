@@ -289,6 +289,41 @@ class ResumeDraft(BaseModel):
 
 # ---------- Checking an answer ----------
 
+SINGULAR = {"experience": "job", "bullets": "bullet", "skills": "skill", "education": "school", "projects": "project",
+            "certifications": "certificate", "languages": "language", "questions": "question", "roles": "job",
+            "tips": "tip", "judgements": "judgement", "evidence": "quote", "steps": "step"}
+PLAIN_MESSAGES = [
+    (re.compile(r"^String should have at most (\d+) characters?$"), r"is longer than \1 characters"),
+    (re.compile(r"^String should have at least 1 character$"), "is empty"),
+    (re.compile(r"^List should have at most (\d+) items?.*$"), r"has more than \1 items"),
+    (re.compile(r"^List should have at least 1 item.*$"), "is empty"),
+    (re.compile(r"^Field required$"), "is missing"),
+]
+
+
+def plain(problem):
+    """A Problem in words a person can read: "experience.0.bullets.1.text: String should have at most 240
+    characters" -> "job 1, bullet 2 is longer than 240 characters"."""
+    parts, where = problem.path.split(".") if problem.path else [], []
+    for i, part in enumerate(parts):
+        if part.isdigit():
+            continue
+        if i + 1 < len(parts) and parts[i + 1].isdigit():
+            where.append(f"{SINGULAR.get(part, part)} {int(parts[i + 1]) + 1}")
+        elif i == len(parts) - 1 and where:
+            continue  # "...bullets.1.text": the bullet is enough
+        else:
+            where.append(part.replace("_", " "))
+    message = problem.message
+    for pattern, words in PLAIN_MESSAGES:
+        if pattern.match(message):
+            message = pattern.sub(words, message)
+            break
+    else:
+        message = ": " + message if where else message
+    return (", ".join(where) + (" " if not message.startswith(":") else "") + message) if where else message
+
+
 @dataclass
 class Problem:
     """One thing wrong with an answer: which layer found it, where, and what."""

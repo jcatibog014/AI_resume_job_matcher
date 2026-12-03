@@ -134,8 +134,7 @@ def read(s, app, run, client=None):
         s.commit()
         return False
     if outcome.answer is None:
-        runs.fail(run, "shape", "Claude's answer never had the right shape, even after "
-                  f"{runs.MAX_ATTEMPTS - 1} tries to fix it. The Quality Lab lists the problems.")
+        runs.fail(run, "shape", runs.failure_message(outcome))
         document.read_status = "failed"
         s.commit()
         return False
