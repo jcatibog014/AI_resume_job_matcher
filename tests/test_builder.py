@@ -270,3 +270,44 @@ def test_answer_lines_number_the_form():
                                                                   "end": None, "duties": ["Served customers"]}]})
     assert [(l.n, l.section, l.text) for l in lines] == [(1, "About You", "Cashier"), (2, "Job 1", "Cashier, 2020-01 to present"),
                                                           (3, "Job 1", "Served customers")]
+
+
+LONG_LINE = ("Led the redesign of the company website using React and TypeScript, working with designers and the "
+             "marketing team to plan every page; moved the old site to the new one without downtime. "
+             "Wrote tests with Jest for every component and set up GitHub Actions so each change was checked "
+             "before it went live, which cut the bugs reported by customers in half over six months.")
+
+
+def test_a_long_resume_line_becomes_several_bullets(app, user):
+    """A PDF line can be a whole paragraph. Practice mode used to copy it as one bullet, longer than a
+    bullet may be (240 characters), and the draft failed after 3 tries."""
+    client, _ = user
+    resume = RESUME.replace("• Presented results to managers every week", "• " + LONG_LINE)
+    assert len(LONG_LINE) > 240
+    resume_id = add(client, "resume", resume)
+    improve(client, resume_id, title="Web Developer")
+    draft = the_draft(app)
+    assert draft.status in ("ready", "needs_review"), draft.error
+    bullets = [b for role in draft.content["experience"] for b in role["bullets"]]
+    assert all(len(b["text"]) <= 240 for b in bullets)
+    split = [b for b in bullets if "Jest" in b["text"] or "React and TypeScript" in b["text"]]
+    assert len(split) >= 2 and len({tuple(b["sources"]) for b in split}) == 1  # same words, same line
+    assert "Jest" in " ".join(b["text"] for b in bullets)  # nothing was cut off
+
+
+def test_a_failed_draft_says_what_was_wrong(app, user):
+    client, _ = user
+    resume_id = add(client, "resume", RESUME)
+
+    def too_long(messages, shape):
+        answer = practice.answer(shape, messages)
+        answer["experience"][0]["bullets"][1]["text"] = "Built " + "dashboards " * 30
+        return answer
+
+    scripted(app, too_long, too_long, too_long)
+    improve(client, resume_id, title="Data Analyst")
+    draft = the_draft(app)
+    assert draft.status == "failed"
+    assert draft.error == ("Claude's answer still had a problem after 3 tries: job 1, bullet 2 is longer than "
+                           "240 characters. Try again.")
+    assert "job 1, bullet 2 is longer than 240 characters" in words(client.get(f"/builder/{draft.id}"))

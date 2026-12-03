@@ -208,8 +208,7 @@ def judge(s, app, run, resume, job, unsure, client=None):
         if outcome.error is not None:
             runs.fail(run, outcome.error.code, outcome.error.message)
         else:
-            runs.fail(run, "shape", "Claude's answer never had the right shape, even after "
-                      f"{runs.MAX_ATTEMPTS - 1} tries to fix it.")
+            runs.fail(run, "shape", runs.failure_message(outcome))
         s.commit()
         return None
     runs.finish(run, outcome.problems)

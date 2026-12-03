@@ -180,7 +180,7 @@ def _work(s, app, match, client=None):
     outcome = runs.run_loop(s, app, run, system_blocks(run.prompt_version), build_messages(match, gaps),
                             schema.GapAdvice, lambda answer, found: review(answer, names, resume_lines, found), client)
     if outcome.answer is None:
-        message = outcome.error.message if outcome.error else "Claude's answer never had the right shape."
+        message = runs.failure_message(outcome)
         runs.fail(run, outcome.error.code if outcome.error else "shape", message)
         match.advice_status, match.advice_error = "failed", message
         s.commit()

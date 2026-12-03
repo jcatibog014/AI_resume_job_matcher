@@ -408,7 +408,7 @@ def _work(s, app, draft, client=None):
     outcome = runs.run_loop(s, app, run, system_blocks(run.prompt_version), build_messages(draft, lines, must, nice),
                             schema.ResumeDraft, lambda answer, found: review(answer, lines, found), client)
     if outcome.answer is None:
-        message = outcome.error.message if outcome.error else "Claude's answer never had the right shape."
+        message = runs.failure_message(outcome)
         runs.fail(run, outcome.error.code if outcome.error else "shape", message)
         draft.status, draft.error = "failed", message
         s.commit()

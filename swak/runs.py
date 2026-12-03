@@ -117,7 +117,7 @@ def ask_and_check(client, model, effort, system, messages, shape, review, on_rep
     review(answer, found) -> [Problem] is layer 3 (checks.py); it may also fix certain things quietly.
     on_reply(reply, attempt) sees every answer (to count its cost); on_checked(attempt, problems) every check.
     """
-    best, best_problems, best_found = None, [], {}
+    best, best_problems, best_found, problems = None, [], {}, []
     attempt = 0
     for attempt in range(1, MAX_ATTEMPTS + 1):
         try:
@@ -141,7 +141,22 @@ def ask_and_check(client, model, effort, system, messages, shape, review, on_rep
             break
         messages = messages + [{"role": "assistant", "content": reply.content},
                                {"role": "user", "content": repair_message(problems)}]
-    return Outcome(best, best_problems, best_found, attempt)
+    # With no answer of the right shape, `problems` are the last try's (failure_message tells the person).
+    return Outcome(best, best_problems if best is not None else problems, best_found, attempt)
+
+
+def failure_message(outcome):
+    """Why no answer could be used, in plain words, for the page that asked."""
+    if outcome.error is not None:
+        return outcome.error.message
+    if outcome.problems:
+        what = schema.plain(outcome.problems[0])
+        more = len(outcome.problems) - 1
+        if more:
+            what += f" (and {more} more problem{'s' if more > 1 else ''})"
+    else:
+        what = "it never had the right shape"
+    return f"Claude's answer still had a problem after {outcome.attempts} tries: {what}. Try again."
 
 
 def run_loop(s, app, run, system, messages, shape, review, client=None):
