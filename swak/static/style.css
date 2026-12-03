@@ -190,11 +190,7 @@ code, .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; f
 .logo-mark { flex: none; display: block; }
 .demo-tag { font-size: .75rem; font-weight: 700; padding: .1rem .5rem; border-radius: 999px;
             background: var(--related); color: var(--piece-ink); border: 1px solid var(--related-edge); }
-.menu-button { margin-left: auto; background: none; border: 1px solid var(--control-border); color: var(--ink);
-               border-radius: var(--radius); width: 2.75rem; height: 2.75rem; display: grid; place-items: center; cursor: pointer; }
-.sidebar-menu { display: none; }
-.sidebar-menu.is-open { display: block; margin-top: .75rem; }
-.no-js .sidebar-menu, html:not(.js) .sidebar-menu { display: block; }
+.sidebar-menu { display: none; }  /* below 56rem the tab bar is the menu */
 .side-links { list-style: none; margin: 0; padding: 0; display: grid; gap: .15rem; }
 .side-links a { display: flex; align-items: center; gap: .65rem; padding: .55rem .75rem; border-radius: var(--radius);
                 color: var(--ink); text-decoration: none; font-weight: 600; border-left: 4px solid transparent; }
@@ -217,8 +213,7 @@ code, .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; f
   .app { display: grid; grid-template-columns: 15.5rem 1fr; }
   .sidebar { position: sticky; top: 0; height: 100vh; overflow-y: auto; border-bottom: 0; border-right: 1px solid var(--rule);
              display: flex; flex-direction: column; padding: 1.1rem .85rem; }
-  .menu-button { display: none !important; }
-  .sidebar-menu, .sidebar-menu.is-open { display: flex; flex-direction: column; flex: 1; margin-top: 1.5rem; }
+  .sidebar-menu { display: flex; flex-direction: column; flex: 1; margin-top: 1.5rem; }
   .sidebar-menu nav { flex: 1; }
   .page { padding: 1.75rem 2.25rem 4rem; }
 }
@@ -928,12 +923,33 @@ a.count-pill:hover { border-color: var(--accent); }
 .jump-links a:hover { border-color: var(--accent); color: var(--link); }
 @media (min-width: 72rem) { .jump-links { display: none; } }
 
+/* ---------- The tab bar (below 56rem, PR #9): Home, Resumes, Jobs, Profile, always at the bottom ---------- */
+.tab-bar { display: none; }
+.profile-head { display: none; }
 @media (max-width: 55.99rem) {
-  /* The top bar stays in view, so the menu is one tap away on long pages. */
-  .sidebar { position: sticky; top: 0; z-index: 40; }
-  .sidebar-menu.is-open { max-height: calc(100dvh - 4.5rem); overflow-y: auto; }
-  [id] { scroll-margin-top: 5.5rem; }
+  .tab-bar { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: var(--sidebar);
+             border-top: 1px solid var(--rule); box-shadow: 0 -2px 14px rgb(0 0 0 / .07); padding-bottom: env(safe-area-inset-bottom); }
+  .tab-bar ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 36rem; margin: 0 auto; padding: .3rem .4rem;
+                list-style: none; }
+  .tab-bar a { display: grid; justify-items: center; gap: .15rem; padding: .3rem 0; min-height: 3.4rem; border-radius: var(--radius);
+               color: var(--muted); text-decoration: none; font-size: .75rem; font-weight: 700; }
+  .tab-bar .tab-icon { display: grid; place-items: center; width: 3.5rem; height: 2rem; border-radius: 999px; }
+  .tab-bar a[aria-current="page"] { color: var(--link); }
+  .tab-bar a[aria-current="page"] .tab-icon { background: var(--accent-soft); }
+  .tab-bar .avatar { width: 1.6rem; height: 1.6rem; font-size: .8125rem; }
+  .tab-bar a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  /* Room under every page, so the bar never hides its last lines; messages sit above it. */
+  .page { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+  .toasts { bottom: calc(5rem + env(safe-area-inset-bottom)); }
+  /* Settings opens from the Profile tab: who you are, on top. */
+  .profile-head { display: flex; align-items: center; gap: .75rem; padding: .85rem 1rem; border-radius: var(--radius);
+                  background: var(--surface); border: 1px solid var(--rule); }
+  .profile-head .avatar { width: 2.75rem; height: 2.75rem; font-size: 1.1rem; }
+  .profile-head .who { display: grid; }
+  .profile-head small { color: var(--muted); }
 }
+@media (min-width: 56rem) { .below-sidebar { display: none; } }
+@media print { .tab-bar { display: none !important; } }
 
 @media (max-width: 39.99rem) {
   /* Titles get their own row and never break inside a word; the buttons share the row under them. */

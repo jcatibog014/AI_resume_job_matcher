@@ -177,6 +177,8 @@ def main():
         shot(page, "phone-change")
         go(page, "/jobs")
         shot(page, "phone-jobs")
+        go(page, "/settings/account")
+        shot(page, "phone-profile")
         page.close()
         browser.close()
 
