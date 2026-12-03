@@ -153,8 +153,6 @@ def test_phone_pages_have_their_hooks(app, demo):
     assert 'id="fit-have"' in page and 'id="fit-missing"' in page
     compare = text(client.get("/jobs/compare"))
     assert 'data-label="Job A"' in compare and 'data-label="You"' in compare
-    runs = text(client.get("/lab"))
-    assert "runs-table" in runs and 'data-label="When"' in runs
     jobs = text(client.get("/jobs"))
     assert 'class="hide-small col-place"' in jobs
 

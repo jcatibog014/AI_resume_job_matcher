@@ -1028,3 +1028,10 @@ a.count-pill:hover { border-color: var(--accent); }
   .slot > legend { float: left; width: 100%; padding: 0; margin-bottom: .5rem; }
   .slot > legend + * { clear: both; }
 }
+
+/* ---------- The Quality Lab inside Settings (PR #7, admin only) ---------- */
+.lab-panel { gap: .75rem; }
+.lab-panel > p, .lab-panel > nav .tabs { margin: 0; }
+.lab-panel > .stat-grid, .lab-panel > .card, .lab-panel > .layer-grid, .lab-panel > .tests-layout { margin-top: .25rem; }
+.lab-panel .table th, .lab-panel .table td { padding-left: .5rem; padding-right: .5rem; }
+@media (min-width: 40rem) { .runs-table td:first-child { white-space: nowrap; } }

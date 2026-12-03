@@ -1,0 +1,17 @@
+{# The Quality Lab's pages, inside Settings: the Settings menu on the left, the Lab on the right. #}
+{% extends "base.html" %}
+{% from "_macros.html" import page_head %}
+{% block content %}
+  {{ page_head('Settings') }}
+  <div class="settings-layout">
+    {% include "_settings_menu.html" %}
+    <div class="settings-panel lab-panel">
+      {% block lab_head %}
+        <h2 class="settings-title">Quality Lab</h2>
+        <p class="muted small lab-about">How well Claude reads resumes and jobs and judges matches: every run's tries, the problems the checks caught, and a test set with known answers. Only you (the admin) see this.</p>
+        {% include "_lab_tabs.html" %}
+      {% endblock %}
+      {% block lab %}{% endblock %}
+    </div>
+  </div>
+{% endblock %}

@@ -1,17 +1,12 @@
-{% extends "base.html" %}
+{% extends "_lab_base.html" %}
 {% from "_macros.html" import page_head, csrf %}
 {% from "_icons.html" import icon %}
 {% block title %}Test Set - Quality Lab - {{ APP_NAME }}{% endblock %}
-{% block content %}
-  {{ page_head('Quality Lab') }}
-  {% include "_lab_tabs.html" %}
+{% block lab %}
   <div class="tests-layout">
     <section class="card">
       <h2>Run the Test Set</h2>
       <p class="muted">{{ cases|length }} small resume and job pairs whose right answers are known. Each goes through the same steps as a real match: both documents are read with the same checks and repair turns, skills are matched by name, Claude judges the rest, and the score is worked out.</p>
-      {% if not g.user.is_admin and not practice %}
-        <p class="notice-line">Only the admin can run the test set: it costs real Claude calls. The runs below show what it finds.</p>
-      {% else %}
         <form method="post" class="stack" data-confirm="{{ 'Run the test set in practice mode (free)?' if practice else 'Run the test set? It makes about ' ~ (cases|length * 3) ~ ' real Claude calls and counts towards the daily spending limit.' }}">
           {{ csrf() }}
           <div class="two-fields">
@@ -25,7 +20,6 @@
             <button class="button" type="submit"{% if running %} disabled{% endif %}>{{ icon('lab') }} Run the test set</button>
           </div>
         </form>
-      {% endif %}
     </section>
     <section class="card">
       <h2>The {{ cases|length }} Cases</h2>
