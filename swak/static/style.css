@@ -949,6 +949,20 @@ a.count-pill:hover { border-color: var(--accent); }
   .profile-head small { color: var(--muted); }
 }
 @media (min-width: 56rem) { .below-sidebar { display: none; } }
+
+/* Settings menu on phones and small tablets (PR #10, the owner's request): ONE row that slides sideways, edge to edge,
+   with a fade on the right to show there is more. From 56rem it is the list beside the page. */
+@media (max-width: 55.99rem) {
+  .settings-menu { margin-inline: -1rem; min-width: 0; }
+  .settings-menu ul { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity;
+                      scroll-padding-inline: 1rem; padding: .15rem 1rem .35rem; scrollbar-width: none;
+                      -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+                      mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent); }
+  .settings-menu ul::-webkit-scrollbar { display: none; }
+  .settings-menu ul.at-end { -webkit-mask-image: none; mask-image: none; }
+  .settings-menu li { flex: none; scroll-snap-align: start; }
+  .settings-menu a { white-space: nowrap; }
+}
 @media print { .tab-bar { display: none !important; } }
 
 @media (max-width: 39.99rem) {

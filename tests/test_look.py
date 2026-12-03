@@ -189,3 +189,12 @@ def test_phones_have_four_tabs_at_the_bottom(user, admin):
     admin_tabs = text(admin_client.get("/admin")).split('aria-label="Tabs"')[1].split("</nav>")[0]
     assert 'href="/settings" aria-current="page"' in admin_tabs
     assert "setUpMenu" not in (Path(__file__).parent.parent / "swak" / "static" / "app.js").read_text(encoding="utf-8")
+
+
+def test_the_settings_menu_is_one_row_on_phones():
+    css = (Path(__file__).parent.parent / "swak" / "static" / "style.css").read_text(encoding="utf-8")
+    block = css[css.index("/* Settings menu on phones and small tablets"):]
+    block = block[:block.index("\n}\n")]
+    assert "@media (max-width: 55.99rem)" in block and "flex-wrap: nowrap; overflow-x: auto;" in block
+    js = (Path(__file__).parent.parent / "swak" / "static" / "app.js").read_text(encoding="utf-8")
+    assert "function setUpSettingsMenu()" in js and "setUpSettingsMenu," in js

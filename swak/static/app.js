@@ -281,6 +281,22 @@ function setUpReceive() {
 }
 
 // Startup: every part looks for its own elements and does nothing if they aren't on the page.
-const setUps = [setUpToasts, setUpWatchChanges, setUpTheme, setUpPopovers, setUpConfirm,
+// Phones: the Settings menu is one row that slides sideways; start it at the open page.
+function setUpSettingsMenu() {
+  const row = document.querySelector(".settings-menu ul");
+  if (!row) return;
+  // The right-edge fade says "there is more"; at the end of the row there isn't, so it goes.
+  const markEnd = () => row.classList.toggle("at-end", row.scrollLeft + row.clientWidth >= row.scrollWidth - 4);
+  row.addEventListener("scroll", markEnd, { passive: true });
+  window.addEventListener("resize", markEnd);
+  const current = row.querySelector('[aria-current="page"]');
+  if (current && row.scrollWidth > row.clientWidth) {
+    const gap = current.getBoundingClientRect().left - row.getBoundingClientRect().left;
+    if (gap + current.offsetWidth > row.clientWidth) row.scrollLeft = gap - 16;
+  }
+  markEnd();
+}
+
+const setUps = [setUpToasts, setUpSettingsMenu, setUpWatchChanges, setUpTheme, setUpPopovers, setUpConfirm,
   setUpAutoSubmit, setUpCopy, setUpStatusWatch, setUpLineLinks, setUpPrint, setUpReceive];
 document.addEventListener("DOMContentLoaded", () => setUps.forEach((setUp) => setUp()));
