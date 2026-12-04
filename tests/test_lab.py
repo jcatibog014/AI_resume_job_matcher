@@ -16,12 +16,12 @@ def test_only_the_admin_sees_the_lab_in_settings(app, user, admin, demo):
         assert "Quality Lab" not in text(someone.get("/home")) and "Quality Lab" not in text(someone.get("/settings/account"))
     admin_client, _ = admin
     assert admin_client.get("/settings/lab").status_code == 200 and admin_client.get("/admin").status_code == 200
-    # Not in the main menu: under Settings, before the Danger Zone, and Settings lights up.
+    # Not in the main menu: at the end of the Settings menu, and Settings lights up.
     page = text(admin_client.get("/settings/lab"))
     menu = page.split('aria-label="Main"')[1].split("</nav>")[0]
     assert "Quality Lab" not in menu and 'href="/settings" aria-current="page"' in menu
     assert '<a href="/settings/lab" aria-current="page">' in page
-    assert page.index('href="/settings/lab"') < page.index('href="/settings/danger"')
+    assert page.index('href="/settings/usage"') < page.index('href="/settings/lab"')
     assert 'href="/settings/lab"' in text(admin_client.get("/settings/account"))
     # The old address still works.
     assert admin_client.get("/lab").location.endswith("/settings/lab")

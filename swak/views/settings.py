@@ -22,7 +22,8 @@ from ..models import User
 bp = Blueprint("settings", __name__)
 PAGES = (("account", "Account", "user"), ("preferences", "Preferences", "settings"),
          ("browser-button", "Send to Swak", "bookmark"), ("developer", "Developer", "api"),
-         ("usage", "Plan and Usage", "sparkle"), ("danger", "Danger Zone", "alert"))
+         ("usage", "Plan and Usage", "sparkle"))
+# Deleting your account is the last card of Account (PR #11, the owner's request); /settings/danger still opens it.
 PAGE_NAMES = {name for name, _, _ in PAGES}
 sections = []   # (page, template name, function(s, user) -> dict of template values)
 handlers = {}   # {"action": (page, function(s, user) -> response)}
@@ -59,6 +60,8 @@ def index():
 @bp.route("/settings/<name>", methods=["GET", "POST"])
 @auth.login_required
 def page(name):
+    if name == "danger":  # the old Danger Zone page
+        return to("account", "delete-account")
     if name not in PAGE_NAMES:
         abort(404)
     if request.method == "POST":
@@ -116,7 +119,7 @@ def act():
     if action == "delete":
         auth.not_for_demo("The demo is deleted by itself after 24 hours.")
         if request.form.get("confirm_username", "").strip().lower() != user.username:
-            return show("danger", {"confirm_username": "Type your username to delete your account."}, {}, 400)
+            return show("account", {"confirm_username": "Type your username to delete your account."}, {}, 400)
         # ON DELETE CASCADE removes every resume, job and match with it.
         s.delete(s.get(User, user.id))
         s.commit()

@@ -40,17 +40,28 @@ def test_the_demo_cannot_change_its_account(demo):
     assert post(client, "/settings", {"action": "account", "name": "X", "time_zone": "Asia/Manila"}).status_code == 403
     assert post(client, "/settings", {"action": "delete", "confirm_username": "x"}).status_code == 403
     assert client.get("/settings").location.endswith("/settings/account")
-    assert "Leave the demo" in text(client.get("/settings/account"))
-    danger = text(client.get("/settings/danger"))
-    assert "Delete my account" not in danger and "deleted by itself" in danger
+    account = text(client.get("/settings/account"))
+    assert "Leave the demo" in account and "Your sample account stays for 24 hours." in account
+    assert "Delete Your Account" not in account  # the demo deletes itself
 
 
 def test_settings_has_a_page_for_each_part(user):
     client, _ = user
     for name, heading in [("account", "Account"), ("preferences", "Preferences"), ("browser-button", "Send to Swak"),
-                          ("developer", "Developer"), ("usage", "Plan and Usage"), ("danger", "Danger Zone")]:
+                          ("developer", "Developer"), ("usage", "Plan and Usage")]:
         page = text(client.get(f"/settings/{name}"))
         assert f'href="/settings/{name}" aria-current="page"' in page and heading in page, name
     assert client.get("/settings/nothing").status_code == 404
-    assert "Delete Your Account" in text(client.get("/settings/danger"))
-    assert "Delete Your Account" not in text(client.get("/settings/account"))
+    # No Danger Zone page: deleting the account is the last card of Account, and the old address opens it.
+    account = text(client.get("/settings/account"))
+    assert "Danger Zone" not in account and "/settings/danger" not in account
+    after = account[account.index('id="delete-account"'):account.index("</main>")]
+    assert account.index("Log Out") < account.index("Delete Your Account") and "<section" not in after  # the last card
+    assert client.get("/settings/danger").location.endswith("/settings/account#delete-account")
+
+
+def test_a_wrong_username_keeps_you_on_account(app, user):
+    client, user_id = user
+    wrong = post(client, "/settings/account", {"action": "delete", "confirm_username": "someone"})
+    assert wrong.status_code == 400 and "Type your username to delete your account." in text(wrong)
+    assert 'href="/settings/account" aria-current="page"' in text(wrong)

@@ -30,7 +30,7 @@ def test_every_page_of_the_demo_shows_an_example(app, demo):
     client, user_id = demo
     found = ids(app, user_id)
     pages = ["/home", "/resumes", f"/resumes/{found['resume']}", "/jobs", f"/jobs/{found['job']}", "/jobs/new",
-             "/resumes/new", "/matches", "/matches/new", "/jobs/discover", "/jobs/compare", "/settings/account", "/settings/preferences", "/settings/browser-button", "/settings/developer", "/settings/usage", "/settings/danger",
+             "/resumes/new", "/matches", "/matches/new", "/jobs/discover", "/jobs/compare", "/settings/account", "/settings/preferences", "/settings/browser-button", "/settings/developer", "/settings/usage",
              f"/skills/{found['skill']}/edit", "/builder", "/builder/improve", "/builder/create",
              f"/builder/{found['draft']}", f"/builder/{found['draft']}/print"] + [f"/matches/{m}" for m in found["matches"]]
     for page in pages:
