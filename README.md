@@ -142,7 +142,7 @@ Open the site and click **Try the demo**. You are Bea Santos, a junior data anal
 
 ![Home](docs/screenshots/home.png)
 
-Settings has one page for each part: Account, Preferences (time zone and dark mode), Send to Swak, Developer (the API), Plan and Usage (your Claude turns for today) and Danger Zone (delete your account). Your older matches are in **Match history** on Home.
+Settings has one page for each part: Account (your name, password, recovery code, log out, and at the bottom, delete your account), Preferences (time zone and dark mode), Send to Swak, Developer (the API) and Plan and Usage (your Claude turns for today). Your older matches are in **Match history** on Home.
 
 ![Settings](docs/screenshots/settings.png)
 
@@ -179,7 +179,7 @@ It works on phones too, and it has a dark mode (in Settings). On a phone:
 | Pages | HTML, CSS, a little JavaScript | Every page also works without JavaScript |
 | Fonts | Fredoka, Nunito | Round and friendly |
 | Hosting | Render | Runs the website |
-| Checks | The tests (201 of them), pytest | They never call Claude or the internet |
+| Checks | The tests (202 of them), pytest | They never call Claude or the internet |
 
 ## Run It on Your PC
 

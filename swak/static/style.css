@@ -845,8 +845,6 @@ meter { width: 4rem; height: .6rem; vertical-align: middle; }
                    text-decoration: none; font-weight: 600; border: 1px solid var(--rule); background: var(--surface); }
 .settings-menu a:hover { background: var(--surface-2); }
 .settings-menu a[aria-current="page"] { background: var(--accent-soft); border-color: var(--accent); color: var(--link); }
-.settings-menu a.danger-link { color: var(--danger); }
-.settings-menu a.danger-link[aria-current="page"] { background: var(--danger-soft); border-color: var(--danger); }
 .settings-panel { display: grid; gap: 1rem; min-width: 0; }
 .settings-panel .card + .card { margin-top: 0; }
 .settings-panel .card h3 { font-family: var(--display); font-size: 1.15rem; margin: 0 0 .6rem; }
@@ -859,7 +857,6 @@ meter { width: 4rem; height: .6rem; vertical-align: middle; }
   .settings-menu ul { display: grid; gap: .25rem; }
   .settings-menu a { border-color: transparent; background: none; border-left: 4px solid transparent; border-radius: 0 var(--radius) var(--radius) 0; }
   .settings-menu a[aria-current="page"] { border-color: transparent; border-left-color: var(--accent); background: var(--accent-soft); }
-  .settings-menu a.danger-link[aria-current="page"] { border-color: transparent; border-left-color: var(--danger); background: var(--danger-soft); }
 }
 .danger-card { border-top: 4px solid var(--danger); }
 .turns { font-size: 1.15rem; margin: 0 0 .5rem; }
