@@ -62,7 +62,7 @@ def test_control_edges_can_be_seen(theme):
 
 def test_the_login_shows_the_logo_name_and_demo(client):
     page = text(client.get("/login"))
-    assert 'class="logo-mark"' in page and "Swak" in page and "Try the demo" in page and "Make an account" in page
+    assert 'class="logo-mark"' in page and "Swak" in page and "Try the demo" in page and "Create an account" in page
 
 
 def test_signed_in_pages_have_the_menu_and_the_tabbed_title(user):

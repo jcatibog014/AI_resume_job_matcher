@@ -179,7 +179,7 @@ It works on phones too, and it has a dark mode (in Settings). On a phone:
 | Pages | HTML, CSS, a little JavaScript | Every page also works without JavaScript |
 | Fonts | Fredoka, Nunito | Round and friendly |
 | Hosting | Render | Runs the website |
-| Checks | The tests (202 of them), pytest | They never call Claude or the internet |
+| Checks | The tests (203 of them), pytest | They never call Claude or the internet |
 
 ## Run It on Your PC
 
