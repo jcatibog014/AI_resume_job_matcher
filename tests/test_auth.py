@@ -170,3 +170,11 @@ def test_create_owner_makes_the_admin(app):
     # Running it for an existing account makes that account the admin.
     make_user(app, "maria")
     assert "now the admin" in runner.invoke(args=["create-owner", "maria"]).output
+
+
+def test_signing_up_says_create(client):
+    login = text(client.get("/login"))
+    assert "Create an account" in login and "Make an account" not in login
+    signup = text(client.get("/signup"))
+    assert "<h1>Create an Account</h1>" in signup and "Create my account</button>" in signup and "Make" not in signup
+    assert "when you created your account" in text(client.get("/forgot"))
